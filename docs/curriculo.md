@@ -1,0 +1,52 @@
+# Currículo da Trilha do Teclado
+
+Ordem e assuntos tirados dos cursos do pai (índice completo em `cursos-indice.md`; materiais baixados em `docs/Modelos/`, fora do git).
+Regra: **nada inventado**. Cada lição aponta a aula que a sustenta. Quando a aula é só vídeo (sem material para baixar), a lição usa o padrão dos métodos clássicos e isso está escrito na coluna "Fonte".
+
+Abreviações: **TEF** = Tecladista em Foco (módulo.aula), **VA96** = VideoAula 96 (Marcus Abjaud), **HG** = Harmonia de Gigante, **SM** = Samuel Murad (Harmonia Básica).
+
+## Níveis 1 a 10 (no app)
+
+| Nível | Lição (id) | Fonte |
+| --- | --- | --- |
+| 1 · O teclado | As 7 notas (`notas`) | TEF 1.1 "notas musicais" (imagem `01 Teoria Básica/01 notas musicais.jpeg`); TEF 1.4 "localizando todas as notas" |
+| | Os dedos (`dedos`) | Numeração 1–5 a partir do polegar, nas duas mãos: padrão de todos os métodos (SM "digitação correta") |
+| | Cinco dedos (`cinco`, `cinco2`) | TEF 1.2–1.3 "exercícios de técnica 1 e 2" (vídeo; exercício de cinco dedos Dó–Sol) |
+| | Todas as notas (`todas`) | TEF 1.4 |
+| 2 · Tom, semitom e acordes | Tom e semitom (`semi`) | TEF 1.5; SM "intervalos" |
+| | Acorde maior (`maior`) | TEF 1.6 (imagem `06 formação de acorde maior.jpeg`): tônica + 2 tons + 1 tom e meio |
+| | Acorde menor (`menor`) | TEF 1.7 (imagem `07 formação de acorde menor.jpeg`) |
+| | Teclas pretas (`pretas`) | TEF 2.5 "acorde sustenido e suas inversões" |
+| 3 · Inversões | Cifra (`cifra`) | TEF 2.6 "cifra" |
+| | Inversões maior e menor (`inv`, `invm`) | TEF 2.1–2.2. Dedos: 1-3-5 fundamental, 1-2-5 primeira inversão, 1-3-5 segunda (padrão Hal Leonard / Alfred) |
+| | Trocas de perto (`perto`) | TEF 2.1 (aplicação das inversões para não pular) |
+| | Baixo na esquerda (`baixo`) | TEF 2.4 "acorde com baixo invertido"; TEF 2.8 "inversão com 2 mãos" |
+| 4 · Escalas | Dó, Sol, Ré, Fá maior (`escC`…`escF`), duas mãos (`duas`) | TEF 2.7 "escala diatônica" (imagens `08 escala diatónica - 1..7.png`). Dedilhado 1-2-3-1-2-3-4-5 / 5-4-3-2-1-3-2-1 e Fá 1-2-3-4-1-2-3-4: ABRSM *Scales & Arpeggios* e Hal Leonard |
+| 5 · Acordes com cor | add9, sus4, 7, 7M | TEF 2.9–2.12 (imagens `10 acorde 9 add`, `11 acorde 4 sus`, `12 acorde 7m`, `13 acorde 7M`) |
+| 6 · Campo harmônico | Campo de Dó, Sol, Lá menor; graus I–V–vi–IV | TEF 2.13–2.14 (imagens `14 campo harmonico maior.jpg`, `15 campo harmonico menor.jpeg`); SM "campo harmônico maior e menor" |
+| 7 · Acompanhamento | ac1–ac5 | TEF módulo 3 "acompanhamentos 1 a 5" (**só vídeo**). ac1, ac2 e arpejo seguem os "três estágios de execução dos acordes" da apostila SM Harmonia Básica (as duas mãos no tempo 1; a direita marcando os tempos com a esquerda parada; a direita em arpejo). Outros padrões usados: bloco, baixo + acorde, arpejo, colcheias e baixo andando, os padrões de acompanhamento dos métodos Hal Leonard *Piano Method* e Pianote. **Conferir com os vídeos e ajustar.** |
+| 8 · Pentatônica e blues | pM, pm, bl, improviso | TEF módulo 4 (imagens `04 Harmonia E Improviso/02 Pentatônica menor - 1..10.png`) |
+| 9 · Ciclo das quartas | maiores, menores, com 7 | TEF módulo 5 |
+| 10 · Montar acordes | fórmula, apojatura, dedilhado | TEF 6.1 "fórmula dos acordes"; TEF 7 "apojatura", "dedilhado 1" |
+
+## Aulas de explicação (`AU`)
+
+Lições com teoria abrem com uma aula do mascote: notas, dedos, tom e semitom, acorde maior e menor, cifra, inversões, baixo, escala maior, 9, sus4, 7, 7M, campo maior, campo de Sol, campo menor, graus, pentatônica maior e menor, blues, ciclo das quartas e fórmula dos acordes.
+Técnicas usadas: uma ideia por cartão (carga cognitiva), desenho + som com o texto (codificação dupla), exemplo resolvido antes de ele tentar, pergunta no meio da aula (prática de recordar), resumo no fim; a revisão espaçada vem do Treino do dia e do quiz.
+Ajustes feitos para seguir os materiais: campo harmônico em tríades com **VII°** (diminuto) e graus em romano maiúsculo (I, IIm, IIIm, IV, V, VIm, VII°; menor: Im, II°, III, IVm, V7, VI, VII), como na apostila SM Harmonia Básica. A versão com 4 notas (VIIø, das tabelas do TEF) é explicada na aula. O V7 no campo menor (E7 em Lá menor) e as 4 tríades (maior, menor, aumentada, diminuta) também vêm do SM; ciclo das quartas na **Formação B** do TEF 5.1 (fundamental e 1ª inversão alternadas); add9 com a 9 colada na tônica, como na figura "D(add2)".
+
+## Níveis 11 a 20 (aparecem como "em breve" na trilha, `ROAD`)
+
+Groove/neo soul (TEF 8) → II–V–I (TEF 9 com as imagens `09 Progressao/01 2 5 1 formação A`; VA96; HG 2) → Blues (TEF 10) → Arpejos e Hanon (TEF 11–12) → Harmonia funcional (HG 1) → Dominantes e SubV (HG 2; VA96) → Acordes em bloco (HG 3) → Rearmonização (VA96; SM 3) → Improviso (VA96 licks e padrões) → Show final.
+
+Esses cursos são quase só vídeo. Para montar cada nível sem inventar, falta transcrever os voicings das aulas (assistir e anotar as formações). Os PDFs que existem estão listados em `docs/Modelos/*/INDICE.md`.
+
+## Como mostrar as lições (decisão de UX)
+
+Notas caindo sobre o teclado (estilo Synthesia / Simply Piano) com a tecla acesa quando a barra chega na linha dourada. No passo **Desafio**, a cascata some até 32% na 2ª volta, para ele não ficar dependente da dica (hipótese da orientação). Fontes:
+
+- Gugenheimer et al., P.I.A.N.O. (2014): notas projetadas caindo sobre o teclado aceleram o aprendizado inicial. https://www.uni-ulm.de/fileadmin/website_uni_ulm/iui.inst.100/1-hci/hci-paper/2014/2014-gugenheimer-piano.pdf
+- Virtual Reality (Springer, 2024), realidade mista × Synthesia. https://link.springer.com/article/10.1007/s10055-024-00953-w
+- Hipótese da orientação (dica demais atrapalha a retenção). https://pmc.ncbi.nlm.nih.gov/articles/PMC5486555
+- Dica que vai sumindo conforme o aluno acerta. https://arxiv.org/html/2603.06253v1
+- Análises de Simply Piano e Synthesia: https://americansongwriter.com/simply-piano-review/ · https://pianoers.com/synthesia-piano-review/ · https://hackernoon.com/lite/best-piano-learning-apps-in-2026-an-in-depth-comparison-of-music-education-technology
