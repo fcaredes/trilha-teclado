@@ -586,6 +586,12 @@ a{color:var(--pri);font-weight:700}
 .aflow .ast small.ou{font-size:18px;margin-bottom:14px}
 .kbl{margin:10px 0 2px;font-weight:900;font-size:16px;color:var(--pri)}.kbl.le{color:#1c7ed6}
 .kbw.sp svg.kb{max-height:140px;display:block;margin:0 auto}.kbl{margin:6px 0 0}
+.dock.mtd{box-shadow:0 -10px 14px -8px rgba(29,20,22,.18)}.dock.mtd>div:last-child{display:flex;align-items:center;justify-content:center;gap:12px}
+.mtc{text-align:center;margin-top:max(16px,calc((100vh - 760px)/2));padding:22px 12px}
+.bnum.off{color:#c9bfc1}.bnum{font:900 160px/1 Nunito,system-ui,sans-serif;color:var(--pri);margin:8px 0 18px}
+.beats.mtb{gap:14px;margin:0 0 14px}.beats.mtb i{width:60px;height:60px;background:var(--line)}.beats.mtb i:first-child{box-shadow:inset 0 0 0 4px var(--ink)}
+.beats.mtb i.on,.beats.mtb i.on:first-child{background:var(--gold)}.mtl{margin:0;font-size:15px}
+.hand2{display:block;width:100%;max-width:400px;margin:8px auto 0}
 </style>
 
 
@@ -997,7 +1003,7 @@ function ciShow(ci,k){if(!ci)return;const first=!ci.classList.contains('on')||!c
  const n=ci.querySelector('.cnum');if(n.textContent!==String(k)){const c=n.cloneNode();c.textContent=k;n.replaceWith(c)}}
 function playerStop(){M.stop();cancelAnimationFrame(FALL.raf);FALL.raf=0;UI.irun=null;document.querySelectorAll('.les.going').forEach(x=>x.classList.remove('going'));const w=$('kbw');if(w){w.classList.remove('run');w.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'))}const ci=$('ci');if(ci)ci.classList.remove('on')}
 const loopChip=n=>`<span class="lpc">${svgI('loop')}Repetição ${n}</span>`;
-function lights(n,cls){document.querySelectorAll('#beats i').forEach((x,i)=>x.classList.toggle('on',cls(i)))}
+function lights(n,cls){const bs=document.querySelectorAll('#beats i');bs.forEach((x,i)=>x.classList.toggle('on',cls(i)));const b=$('bnum');if(b){const k=[...bs].findIndex(x=>x.classList.contains('on'));if(k>=0){b.textContent=k+1;b.classList.remove('off')}}}
 function playerStep(s){const CI=4*P.sub,ci=$('ci');
  if(s<CI){if(s%P.sub===0&&ci)ciShow(ci,4-s/P.sub);lights(4,i=>i===Math.floor(s/P.sub)%4);return}
  if(ci)ci.classList.remove('on');const j=s-CI,L=P.tl.length;if(j>=L*P.laps){playerStop();P.onEnd&&P.onEnd();return}
@@ -1034,7 +1040,7 @@ function treinoNodes(n,les){const t=today(),from=S.lv[n]||'',to=S.lv[n+1]||'9999
  const out=dn.map((d,i)=>({k:d===t?'d':'dd:'+i,ic:'flame',lab:'Treino '+(i+1),done:true}));if(n!==S.block)return out;
  let need=Math.max(0,DAYS-daysIn(n)+(hoje?0:S.sess[t]?1:0));if(!hoje&&!need&&!dn.length)need=1;
  const show=Math.min(need,1);for(let j=0;j<show;j++){const i=dn.length+j,now=!hoje&&j===0;
-  out.push(now?{k:les?'d':'dl',ic:'flame',lab:'Treino '+(i+1),done:false,wait:!les}:{k:'dw:'+i,ic:'flame',lab:'Treino '+(i+1),done:false,wait:1,sub:'<small class="nwd">amanhã</small>'})}
+  out.push(now?{k:'d',ic:'flame',lab:'Treino '+(i+1),done:false}:{k:'dw:'+i,ic:'flame',lab:'Treino '+(i+1),done:false,wait:1,sub:'<small class="nwd">amanhã</small>'})}
  if(need>show)out.push({k:'dw:+',ic:'flame',num:'+'+(need-show),lab:(need-show>1?'treinos':'treino')+' até a prova',done:false,wait:1});
  return out}
 function nextNode(){if(S.block>BLOCKS.length)return null;const ns=nodesOf(S.block);return ns.find(x=>!x.done)||ns[ns.length-1]}
@@ -1539,12 +1545,12 @@ const ytURL=st=>'https://www.youtube.com/results?search_query='+encodeURICompone
 
 /* ---------- mão: desenho de ajuda (dorso das mãos sobre o teclado, polegar = 1) ---------- */
 function handSVG(){
- /* mão direita vista por cima (costas da mão); a esquerda é o espelho. Polegar = 1 sai do lado de dentro, perto do punho. */
- const F=[[-30,96,46,-36,1,15],[-19,30,70,-7,2,14],[-3,20,80,0,3,14],[13,28,72,6,4,13.5],[28,50,52,13,5,12.5]];
- const hand=(ox,mir,c,lab)=>{const sx=mir?-1:1,fg=F.map(([x,y,h,r,n,w])=>`<g transform="rotate(${r} ${x} ${y+h})"><rect x="${x-w/2}" y="${y}" width="${w}" height="${h+14}" rx="${w/2}" fill="#f7c9a3"/><rect x="${x+w/2-4}" y="${y+6}" width="3" height="${h}" rx="1.5" fill="#e4a67c" opacity=".55"/><rect x="${x-w/2+3}" y="${y+5}" width="2.5" height="${h*.55}" rx="1.2" fill="#ffe3cc"/></g>`).join('');
-  const tip=F.map(([x,y,h,r,n])=>{const a=r*Math.PI/180,cx=x+Math.sin(a)*(h-12),cy=y+h-Math.cos(a)*(h-12);return `<g transform="translate(${cx} ${cy}) scale(${sx} 1)"><circle r="11" fill="${c}"/><text y="5" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">${n}</text></g>`}).join('');
-  return `<g transform="translate(${ox} 0) scale(${sx} 1)"><path d="M-30 98c2-8 10-12 18-12h30c10 0 17 6 18 16l2 34c1 18-12 30-30 30h-6c-16 0-26-9-28-24z" fill="#f7c9a3"/><path d="M38 102l2 34c1 18-12 30-30 30h-6c12-2 24-10 25-28l-1-36z" fill="#e4a67c" opacity=".6"/><path d="M-14 96c6-4 14-5 22-4" stroke="#ffe3cc" stroke-width="3" fill="none" stroke-linecap="round"/>${fg}${tip}</g><text x="${ox}" y="186" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">${lab}</text>`};
- return `<svg class="hand2" viewBox="0 0 320 192" role="img" aria-label="Mão esquerda e mão direita com os dedos numerados de 1 (polegar) a 5 (mínimo)">${hand(88,true,'#1c7ed6','Mão esquerda')}${hand(232,false,'#ea580c','Mão direita')}</svg>`}
+ /* mãos: contorno do "Hand with fingers splayed" do Fluent Emoji (Microsoft, licença MIT, ver docs/creditos.md), com sombra própria.
+    O original tem o polegar à direita = mão esquerda vista por cima; a direita é o espelho. Número = dedo (1 = polegar), acima da ponta. */
+ const D="M28.6875 14.3594C27.4439 12.8937 26.2031 13.4844 24.9531 14.2813C24.9531 14.2813 22.5469 16.2344 21.5469 16.4219C22.1094 14.1719 24.3232 8.55037 24.5625 7.48438C24.9062 5.95313 24.0035 5.04529 23.0156 4.64063C21.7188 4.10938 20.2978 5.19384 19.875 6.29688C18.935 8.74934 17.9418 11.4566 17.9688 11.1875L18.8594 5.26563C19.125 3.64063 18.0763 2.10188 16.7608 2.00255C15.3467 1.89577 14.2473 3.00163 14.0625 4.47254C13.6719 7.58192 13.2188 10.9455 13.2188 10.6563L12.7969 6.53126C12.7369 5.23126 11.6369 4.18001 10.3269 4.24001C9.02687 4.30001 8.0025 5.44001 8.0625 6.75001C8.18933 9.66401 8.50022 12.1419 8.46875 11.9531L7.90625 9.56251C7.5625 8.25001 6.45376 7.35501 5.13376 7.54501C3.86376 7.73501 2.97374 8.91501 3.14374 10.195L4.34375 16.2969C4.46944 17.2575 4.5625 21.7188 5.60937 24.2656C7.31473 28.4145 10.375 29.8438 13.6408 30.0025C16.3438 29.9219 19.7344 28.4375 21.6562 25.1094C23.4888 21.9359 25.7344 20.0469 28.5625 17.7031C29.2094 17.167 29.9311 15.825 28.6875 14.3594Z",S=4.8,P=[[30.6,12.6],[23.9,1.6],[16.8,-1.1],[10.1,1.2],[4.3,4.6]];
+ const hand=(ox,mir,c,lab)=>{const X=x=>(mir?32-x:x)*S+ox,body=`<g transform="translate(${ox} 22) scale(${S})"><g ${mir?'transform="translate(32,0) scale(-1,1)"':''}><path d="${D}" fill="#e4a67c" transform="translate(${mir?-.7:.7} .6)"/><path d="${D}" fill="#f7c9a3"/></g></g>`;
+  return body+P.map(([x,y],i)=>`<circle cx="${X(x)}" cy="${y*S+22}" r="12" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${X(x)}" y="${y*S+22+5.5}" font-size="16" font-weight="900" text-anchor="middle" fill="#fff">${i+1}</text>`).join('')+`<text x="${ox+78}" y="202" text-anchor="middle" font-size="17" font-weight="900" fill="${c}">${lab}</text>`};
+ return `<svg class="hand2" viewBox="0 0 320 210" role="img" aria-label="Mão esquerda e mão direita com os dedos numerados de 1 (polegar) a 5 (mínimo)">${hand(-4,false,'#1c7ed6','Mão esquerda')}${hand(170,true,'#ea580c','Mão direita')}</svg>`}
 
 /* ---------- Praticar ---------- */
 I.chord='<rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13v7M15 13v7" stroke="currentColor" stroke-width="2"/><path d="M7.5 4h3v8h-3zM13.5 4h3v8h-3z" fill="currentColor"/><circle cx="6" cy="17" r="1.6" fill="currentColor"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/><circle cx="18" cy="17" r="1.6" fill="currentColor"/>';
@@ -1555,7 +1561,7 @@ function vPrac(){
  if(!UI.pfull)return `<div class="wrap"><div class="ph"><h1 style="font-size:32px">Praticar</h1></div><p class="muted" style="margin:4px 0 0">Toque livre, do jeito que quiser. A rotina guiada fica no Treino do dia, na Trilha.</p>
   <div class="pgrid">${Object.keys(PM).map(k=>{const n=k==='met'?1:pracItems(k).length;return `<button class="pcard${n?'':' off'}" data-act="popen" data-arg="${k}" ${n?'':'disabled'}><span class="pic">${svgI(PM[k].ic)}</span><b>${PM[k].n}</b><small>${n?PM[k].d:'Libera na Trilha'}</small></button>`}).join('')}</div></div>`;
  const k=UI.prac;let body='';
- if(k==='met'){UI.pname='Metrônomo';setupPlayer({ev:[{k:[],d:1}],bpm:UI.pbpm});body=`<div class="card" style="text-align:center;margin-top:16px"><div class="mtr">4/4</div><p class="muted">Use para tocar músicas ou exercícios no tempo.</p><div class="beats bigbeats" id="beats"><i class="a2"></i><i class="a0"></i><i class="a0"></i><i class="a0"></i></div></div>`}
+ if(k==='met'){UI.pname='Metrônomo';setupPlayer({ev:[{k:[],d:1}],bpm:UI.pbpm});body=`<div class="card mtc"><div class="bnum${M.on?'':' off'}" id="bnum">1</div><div class="beats mtb" id="beats"><i></i><i></i><i></i><i></i></div><p class="muted mtl">Compasso 4/4</p></div>`}
  else if(k==='imp'){const st=UI.pitem&&STY[UI.pitem]?UI.pitem:'pop';UI.pitem=st;UI.pname='Base '+STY[st].n;body=`<div class="hs" style="margin:6px 0 10px">${Object.keys(STY).map(q=>`<button class="${q===st?'on':''}" data-act="pist" data-arg="${q}">${STY[q].c}</button>`).join('')}</div>`+impHTML(st,STY[st].sc)+`<a class="yt" href="${ytURL(st)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5l4.5 2.5-4.5 2.5z" fill="currentColor"/></svg><span><b>Mais bases no YouTube ↗</b><small>Abre o YouTube, fora do app</small></span></a>`}
  else{const ids=pracItems(k);if(!ids.includes(UI.pitem))UI.pitem=ids[0];const x=LES[UI.pitem].tr();UI.pname=LES[UI.pitem].n;
   setupPlayer(Object.assign({},x,{bpm:UI.pbpm,laps:Infinity}));
@@ -1575,6 +1581,9 @@ function mascot(mode,w){const open=mode==='cheer';
  ${open?'<path d="M23 29q8 10 16 0z" fill="#1d1416"/><path d="M27 33.5q4 3 8 0q-4-2.5-8 0z" fill="#ff6b6b"/>':'<path d="M25 31q6 6 12 0" stroke="#1d1416" stroke-width="3" fill="none" stroke-linecap="round"/>'}
  <circle cx="15" cy="30" r="3" fill="#ff8a65" opacity=".6"/><circle cx="47" cy="30" r="3" fill="#ff8a65" opacity=".6"/></g>
  <g fill="#ffc928"><path class="sp" d="M-2 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path class="sp" d="M64 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path class="sp" d="M66 40l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="sp" d="M-4 42l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g></svg>`}
+
+/* aba Metrônomo do menu de baixo (no lugar do Afinador da guitarra): a mesma tela do Praticar › Metrônomo, sem o X */
+function vMet(){UI.prac='met';UI.pfull=true;if(!UI.pbpm)UI.pbpm=60;return vPrac().replace(/<button class="x" data-act="pexit"[^>]*>[\s\S]*?<\/button>/,'').replace('class="dock full"','class="dock mtd"')}
 
 /* ---------- Disputa: ranking entre amigos (Firebase, opcional) ----------
    O app continua 100% sem internet; o Firebase só é carregado quando há disputa (S.grp) ou convite.
@@ -1701,7 +1710,7 @@ if(S.grp)setTimeout(()=>{grpPush();grpCheckAp()},3000);
 addEventListener('online',()=>{if(S.grp)grpPushSoon()});
 
 /* ---------- telas ---------- */
-function nav(){const v=['home','prac','eu'],l=['Trilha','Praticar','Eu'],ic=['home','play','user'];if(S.grp){v.splice(3,0,'disputa');l.splice(3,0,'Disputa');ic.splice(3,0,'trophy')}
+function nav(){const v=['home','prac','met','eu'],l=['Trilha','Praticar','Metrônomo','Eu'],ic=['home','play','metro','user'];if(S.grp){v.splice(3,0,'disputa');l.splice(3,0,'Disputa');ic.splice(3,0,'trophy')}
  $('nav').innerHTML=S.pin&&!UI.les&&!(UI.view==='prac'&&UI.pfull)?v.map((k,i)=>`<button class="${UI.view===k||(k==='home'&&UI.view==='prova')||false||(k==='eu'&&UI.view==='pais')?'on':''}" data-act="go" data-arg="${k}">${svgI(ic[i])}${l[i]}</button>`).join(''):''}
 function vSetup(){return `<div class="wrap"><div class="card" style="margin-top:24px"><h2>Trilha do Teclado</h2><p>Esta parte é para o coordenador (quem acompanha e aprova as provas). A senha aprova as provas de nível e protege os prêmios.</p>
  <label for="sname">Nome do tecladista</label><input id="sname" autocomplete="off">
@@ -1821,7 +1830,7 @@ function vPais(){const back='<button class="back" data-act="go" data-arg="eu">�
  <div class="card"><h3>Outros</h3><div class="row"><button class="btn" data-act="skip" ${S.block>BLOCKS.length?'disabled':''}>Liberar próximo nível sem prova</button></div>
  <label for="rz">Para apagar tudo, digite APAGAR</label><input id="rz" autocomplete="off"><div class="row"><button class="btn" data-act="reset">Apagar progresso</button></div></div></div>`}
 function render(){let h;
- if(UI.inv&&!UI.les)h=vJoin();else if(!S.pin)h=vSetup();else if(UI.les)h=vLesson();else{if(UI.view==='disputa'&&!S.grp)UI.view='eu';h=({home:vHome,prac:vPrac,prova:vProva,pais:vPais,eu:vEu,disputa:vDisputa}[UI.view]||vHome)()}
+ if(UI.inv&&!UI.les)h=vJoin();else if(!S.pin)h=vSetup();else if(UI.les)h=vLesson();else{if(UI.view==='disputa'&&!S.grp)UI.view='eu';h=({home:vHome,prac:vPrac,prova:vProva,pais:vPais,eu:vEu,met:vMet,disputa:vDisputa}[UI.view]||vHome)()}
  $('app').innerHTML=h;nav();if(UI.les&&!UI.les.done)renderAct();if($('fcv')&&!M.on)fallStill();histSync()}
 /* Botão/gesto "voltar" do celular: volta uma tela dentro do app (modal → lição → tela cheia do Praticar → aba → Trilha).
    Fora da Trilha sempre há uma entrada no histórico; na Trilha, voltar sai do app como de costume. */
@@ -1847,7 +1856,7 @@ function askPin(title,ok){pinOk=ok;modal(`<div class="card"><h2>${title}</h2><la
 function showRight(){const r=document.querySelector('.opt.right'),a=$('act');if(!r||!a)return;const y=r.getBoundingClientRect().bottom,lim=a.getBoundingClientRect().top-12;if(y>lim)window.scrollBy({top:y-lim,behavior:'instant'})}
 /* ---------- ações ---------- */
 const A={
- go:v=>{playerStop();if((v==='disputa'||v==='pais')&&UI.dsp)UI.dsp.first=1;if(v==='prac'){UI.pfull=false}UI.view=v;UI.les=null;if(v!=='pais')UI.parent=false;render();if(v==='home')scrollCur();else window.scrollTo(0,0);maybeStreak()},
+ go:v=>{playerStop();if((v==='disputa'||v==='pais')&&UI.dsp)UI.dsp.first=1;if(v==='prac'){UI.pfull=false}if(v==='met')UI.pbpm=60;UI.view=v;UI.les=null;if(v!=='pais')UI.parent=false;render();if(v==='home')scrollCur();else window.scrollTo(0,0);maybeStreak()},
  lvo:v=>{UI.lvo=UI.lvo||{};UI.lvo[v]=!UI.lvo[v];render()},
  home:()=>{playerStop();const L=UI.les;UI.jd=L&&L.done?L.k:null;UI.les=null;UI.view='home';render();UI.jd=null;scrollCur();if(document.querySelector('.nw.pop'))setTimeout(maybeStreak,1500);else maybeStreak()},
  streak:()=>showStreak(false),

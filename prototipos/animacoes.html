@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Protótipo · como mostrar as notas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#ea580c;--gold:#ffc928;--ink:#1d1416;--mut:#6b5b5e;--line:#eee5e6;--le:#1c7ed6;--bg:#fff;--soft:#fff8ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif}
+.wrap{max-width:480px;margin:0 auto;padding:14px 16px 120px}
+h1{font:900 24px/1.15 Nunito,sans-serif;margin:6px 0 4px}p.muted{color:var(--mut);margin:0 0 12px;font-size:15px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.tabs button{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:900 15px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.stage{margin-top:10px;border-radius:16px;background:var(--soft);overflow:hidden;position:relative}
+canvas{display:block;width:100%}
+.info{margin-top:14px}.info h2{font:900 20px Nunito,sans-serif;margin:0 0 4px}.info .like{font-size:14px;color:var(--mut);margin:0 0 8px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pc div{background:#f7f2f3;border-radius:12px;padding:10px 12px;font-size:14px}
+.pc b{display:block;font:900 14px Nunito,sans-serif;margin-bottom:2px}.pc .p b{color:#1f8a4c}.pc .c b{color:#b42318}
+.dock{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 14px -8px rgba(29,20,22,.18)}
+.dock .in{max-width:480px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:16px;padding:16px;font:900 18px Nunito,sans-serif;background:var(--pri);color:#fff;box-shadow:0 4px 0 #b94409;cursor:pointer}
+.btn.sec{flex:none;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.src{font-size:13px;color:var(--mut);margin-top:18px}.src a{color:var(--mut)}
+.vote{margin-top:16px;background:#fff4cc;border-radius:12px;padding:12px 14px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Como mostrar as notas?</h1>
+ <p class="muted">Protótipo para escolher. O mesmo exercício nas 5 opções: escala de Dó subindo e descendo (mão direita) e depois C → F → G → C com baixo na esquerda. Toque em <b>Tocar</b> para ouvir junto.</p>
+ <div class="tabs" id="tabs"></div>
+ <div class="stage"><canvas id="cv"></canvas></div>
+ <div class="info" id="info"></div>
+ <div class="vote">Para escolher: diga a letra (A, B, C, D ou E). Dá para misturar, por exemplo "C no começo e B a partir do nível 5".</div>
+ <p class="src">Referências: Synthesia e Simply Piano (notas caindo); Simply Piano, Skoove e flowkey (partitura correndo, espera a nota certa); Yousician (esteira horizontal); flowkey (mãos sobre o teclado); Rogers et al., <i>P.I.A.N.O.: Faster Piano Learning with Interactive Projection</i> (ITS 2014); Salmoni, Wulf e outros, “hipótese da orientação” (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5486555/" target="_blank" rel="noopener">revisão</a>): ajuda visual demais vicia, por isso a dica deve ir sumindo.</p>
+</div>
+<div class="dock"><div class="in"><button class="btn sec" id="spd">70 bpm</button><button class="btn" id="play">Tocar</button></div></div>
+<script>
+/* ---------- exercício (igual para todas as opções) ---------- */
+const NM=['Dó','Dó♯','Ré','Ré♯','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Lá♯','Si'],isB=m=>[1,3,6,8,10].includes(m%12);
+const EV=[];let b=0;const add=(ns,d,ch)=>{EV.push({t:b,d,k:ns,ch});b+=d};
+[[60,1],[62,2],[64,3],[65,1],[67,2],[69,3],[71,4],[72,5],[71,4],[69,3],[67,2],[65,1],[64,3],[62,2],[60,1]].forEach(([m,f])=>add([{m,f,h:'d'}],1));
+add([],1);
+const CH={C:[[48,5],[60,1],[64,3],[67,5]],F:[[53,5],[60,1],[65,2],[69,5]],G:[[55,5],[59,1],[62,2],[67,5]]};
+['C','F','G','C'].forEach(c=>add(CH[c].map(([m,f],i)=>({m,f,h:i?'d':'e'})),4,c));
+const LEN=b,LO=48,HI=72;
+/* ---------- teclado ---------- */
+function geo(W){const wh=[];for(let m=LO;m<=HI;m++)if(!isB(m))wh.push(m);const ww=W/wh.length,X={};wh.forEach((m,i)=>X[m]=i*ww);
+ for(let m=LO;m<=HI;m++)if(isB(m))X[m]=X[m-1]+ww-ww*.31;return{ww,bw:ww*.62,X,wh}}
+function kbd(g,G,y,h,act,opt={}){const{ww,bw,X,wh}=G;g.lineWidth=1.5;
+ wh.forEach(m=>{const a=act[m];g.fillStyle=a?(a.h==='e'?'#cfe4fb':'#ffe7b0'):'#fff';if(a&&opt.gold)g.fillStyle='#ffc928';g.strokeStyle='#2b2124';rr(g,X[m]+1,y,ww-2,h,5);g.fill();g.stroke();
+  if(a){dot(g,X[m]+ww/2,y+h-ww*.55,ww*.36,a.h==='e'?'#1c7ed6':'#ea580c',opt.fg?a.f:'')}
+  if(opt.names&&(a||m%12===0)){g.fillStyle=a?'#1d1416':'#a3979a';g.font=`900 ${Math.round(ww*.42)}px Nunito`;g.textAlign='center';g.fillText(NM[m%12],X[m]+ww/2,y+h+ww*.55)}});
+ for(let m=LO;m<=HI;m++)if(isB(m)){const a=act[m];g.fillStyle=a?(a.h==='e'?'#1c7ed6':'#ea580c'):'#2b2124';rr(g,X[m],y,bw,h*.62,3);g.fill()}}
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
+function dot(g,x,y,r,c,t){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(t!==''){g.fillStyle='#fff';g.font=`900 ${Math.round(r*1.25)}px Nunito`;g.textAlign='center';g.fillText(t,x,y+r*.45)}}
+const actAt=t=>{const o={};EV.forEach(e=>{if(t>=e.t&&t<e.t+e.d)e.k.forEach(n=>o[n.m]=n)});return o};
+const evAt=t=>EV.find(e=>t>=e.t&&t<e.t+e.d);
+const nextEv=t=>EV.find(e=>e.t>t&&e.k.length);
+const cname=e=>e.ch||e.k.map(n=>NM[n.m%12]).join(' ');
+/* ---------- as 5 opções ---------- */
+const MODES={
+A:{n:'A · Cascata',like:'Synthesia, Simply Piano (modo livre), a versão atual do app',
+ pro:'Mostra o que vem e quanto tempo segura. Muito usado e fácil de entender. Dedo escrito na barra.',con:'Olho preso na tela, não na partitura. Muitas barras juntas cansam a vista.',
+ draw(g,W,H,t){const G=geo(W),kh=H*.34,ky=H-kh-28,win=4,pps=ky/win;
+  for(let k=Math.ceil(t);k<t+win+1;k++){const y=ky-(k-t)*pps;g.fillStyle=k%4?'rgba(29,20,22,.05)':'rgba(29,20,22,.11)';g.fillRect(0,y,W,1.5)}
+  EV.forEach(e=>e.k.forEach(n=>{const y0=ky-(e.t-t)*pps,y1=ky-(e.t+e.d*.92-t)*pps;if(y0<0||y1>ky)return;const bk=isB(n.m),x=G.X[n.m]+(bk?1:3),w=(bk?G.bw-2:G.ww-6),on=t>=e.t&&t<e.t+e.d,yt=Math.max(0,y1),yb=Math.min(ky,y0);
+   g.globalAlpha=on?1:.78;g.fillStyle=n.h==='e'?'#1c7ed6':'#ea580c';rr(g,x,yt,w,yb-yt,7);g.fill();if(on){g.strokeStyle='#ffc928';g.lineWidth=4;g.stroke()}
+   g.globalAlpha=1;if(yb-yt>22){g.fillStyle='#fff';g.font=`900 ${Math.min(18,w*.7)}px Nunito`;g.textAlign='center';g.fillText(n.f,x+w/2,yb-7)}}));
+  g.fillStyle='#ffc928';g.fillRect(0,ky-3,W,3);kbd(g,G,ky,kh,actAt(t),{fg:true,names:true})}},
+B:{n:'B · Partitura correndo',like:'Simply Piano, Skoove, flowkey',
+ pro:'Ensina a ler partitura de verdade desde cedo. A linha fixa mostra o "agora". Prepara para tocar fora do app.',con:'Mais difícil no começo, ainda mais com pouca concentração. Precisa ensinar as claves antes.',
+ draw(g,W,H,t){const G=geo(W),kh=H*.34,ky=H-kh-28,top=30,sp=16,cx=W*.36,pxb=W*.2;
+  const staff=(y0,lab)=>{g.strokeStyle='#2b2124';g.lineWidth=1.3;for(let i=0;i<5;i++){g.beginPath();g.moveTo(10,y0+i*sp);g.lineTo(W-10,y0+i*sp);g.stroke()}g.fillStyle='#6b5b5e';g.font='700 12px Nunito';g.textAlign='left';g.fillText(lab,12,y0-6)};
+  const yT=top+14,yB=yT+sp*8.5;staff(yT,'Mão direita (clave de sol)');staff(yB,'Mão esquerda (clave de fá)');
+  const DI=[0,0,1,1,2,3,3,4,4,5,5,6],step=m=>Math.floor(m/12)*7+DI[m%12];
+  const yOf=n=>n.h==='e'?yB+4*sp-(step(n.m)-step(43))*sp/2:yT+4*sp-(step(n.m)-step(64))*sp/2;
+  g.fillStyle='rgba(255,201,40,.35)';g.fillRect(cx-pxb,top,pxb,yB+4*sp-top+16);g.fillStyle='#ffc928';g.fillRect(cx-2,top,4,yB+4*sp-top+16);
+  EV.forEach(e=>{const x=cx-12+(e.t-t)*pxb;if(x<-20||x>W+20)return;const on=t>=e.t&&t<e.t+e.d;
+   e.k.forEach(n=>{const y=yOf(n);g.fillStyle=on?(n.h==='e'?'#1c7ed6':'#ea580c'):'#2b2124';g.beginPath();g.ellipse(x,y,9,6.6,-.35,0,7);if(e.d>=4){g.lineWidth=2.4;g.strokeStyle=g.fillStyle;g.stroke()}else g.fill();
+    const base=n.h==='e'?step(43):step(64),s=step(n.m)-base;g.strokeStyle='#2b2124';g.lineWidth=1.2;
+    for(let k=(s<0?-2:10);s<0?k>=s:k<=s;k+=s<0?-2:2){const yy=(n.h==='e'?yB:yT)+4*sp-k*sp/2;g.beginPath();g.moveTo(x-13,yy);g.lineTo(x+13,yy);g.stroke()}
+    if(e.d<4){g.beginPath();g.moveTo(x+8.5,y);g.lineTo(x+8.5,y-38);g.stroke()}});
+   if(e.ch){g.fillStyle='#1d1416';g.font='900 15px Nunito';g.textAlign='center';g.fillText(e.ch,x,top+4)}});
+  kbd(g,G,ky,kh,actAt(t),{fg:true,names:true})}},
+C:{n:'C · Só as teclas',like:'Piano Marvel e Playground Sessions (modo espera), Duolingo',
+ pro:'Calmo: um lugar só para olhar. Letra enorme para ler a 1 m. Bom para quem se distrai.',con:'Não mostra o que vem com antecedência (só um cartão "depois"). Não ensina a ler partitura.',
+ draw(g,W,H,t){const G=geo(W),kh=H*.36,ky=H-kh-28,e=evAt(t),nx=nextEv(t);
+  if(e&&e.k.length){const d=e.k.filter(n=>n.h==='d');g.fillStyle='#ea580c';g.font=`900 ${e.ch?72:64}px Nunito`;g.textAlign='center';g.fillText(e.ch||NM[d[0].m%12],W/2,92);
+   g.fillStyle='#6b5b5e';g.font='900 20px Nunito';g.fillText(e.ch?e.k.map(n=>NM[n.m%12]).join(' · '):'dedo '+d[0].f,W/2,124);
+   const fr=(t-e.t)/e.d;g.strokeStyle='#eee5e6';g.lineWidth=8;g.beginPath();g.arc(W/2,170,22,0,7);g.stroke();g.strokeStyle='#ffc928';g.beginPath();g.arc(W/2,170,22,-1.57,-1.57+fr*6.283);g.stroke();
+   g.fillStyle='#1d1416';g.font='900 18px Nunito';g.fillText(Math.floor(t-e.t)+1,W/2,176)}
+  if(nx){g.fillStyle='#6b5b5e';g.font='700 18px Nunito';g.textAlign='center';g.fillText('depois: '+cname(nx),W/2,ky-22)}
+  kbd(g,G,ky,kh,actAt(t),{fg:true,names:true,gold:false})}},
+D:{n:'D · Esteira',like:'Yousician, Guitar Hero',
+ pro:'Cara de jogo, divertido. Cada nota vem com o nome escrito e chega numa linha fixa.',con:'Nota anda de lado, mas a tecla fica embaixo: o olho precisa "traduzir". Mais difícil com acordes.',
+ draw(g,W,H,t){const G=geo(W),kh=H*.3,ky=H-kh-28,lanes=['Dó','Ré','Mi','Fá','Sol','Lá','Si'],top=12,lh=(ky-top-24)/7,cx=54,pxb=W*.2;
+  lanes.forEach((l,i)=>{const y=top+(6-i)*lh;g.fillStyle=i%2?'rgba(29,20,22,.035)':'rgba(29,20,22,.07)';g.fillRect(0,y,W,lh);g.fillStyle='#6b5b5e';g.font='900 13px Nunito';g.textAlign='left';g.fillText(l,6,y+lh/2+5)});
+  g.fillStyle='#ffc928';g.fillRect(cx-2,top,4,lh*7);
+  const DI=[0,0,1,1,2,3,3,4,4,5,5,6];
+  EV.forEach(e=>{const x=cx+(e.t-t)*pxb,w=e.d*pxb-6;if(x+w<0||x>W)return;const on=t>=e.t&&t<e.t+e.d;
+   e.k.forEach(n=>{const le=n.h==='e',bh=(lh-8)/2,y=top+(6-DI[n.m%12])*lh+3+(le?bh+2:0);g.globalAlpha=on?1:.8;g.fillStyle=le?'#1c7ed6':'#ea580c';rr(g,x,y,w,bh,8);g.fill();if(on){g.strokeStyle='#ffc928';g.lineWidth=3;g.stroke()}
+    g.globalAlpha=1;g.fillStyle='#fff';g.font='900 14px Nunito';g.textAlign='left';if(x+7>cx)g.fillText(NM[n.m%12]+' '+n.f,x+7,y+bh/2+5)})});
+  lanes.forEach((l,i)=>{const y=top+(6-i)*lh;g.fillStyle='#f3ece6';g.fillRect(0,y,cx-3,lh);g.fillStyle='#6b5b5e';g.font='900 13px Nunito';g.textAlign='left';g.fillText(l,6,y+lh/2+5)});g.fillStyle='#ffc928';g.fillRect(cx-2,top,4,lh*7);
+  kbd(g,G,ky,kh,actAt(t),{fg:true,names:true})}},
+E:{n:'E · Cascata + mão',like:'flowkey (vídeo das mãos), apostilas com desenho da mão',
+ pro:'Mostra onde a mão fica e qual dedo vai em cada tecla, sem olhar números soltos. Bom para posição e dedilhado.',con:'A mão cobre parte da cascata. Mais coisa na tela; melhor só nas primeiras vezes de cada exercício.',
+ draw(g,W,H,t){MODES.A.draw(g,W,H,t);const G=geo(W),kh=H*.34,ky=H-kh-28,e=evAt(t)||nextEv(t);if(!e)return;
+  const R=e.k.filter(n=>n.h==='d'),L=e.k.filter(n=>n.h==='e');
+  const hand=(ns,c,mir)=>{if(!ns.length)return;const dir=mir?-1:1,K={};ns.forEach(n=>K[n.f]=G.X[n.m]+(isB(n.m)?G.bw/2:G.ww/2));
+   const ks=Object.keys(K).map(Number).sort((a,b)=>a-b),FX=[];for(let f=1;f<=5;f++){if(K[f]!=null){FX[f]=K[f];continue}
+    const lo=ks.filter(k=>k<f).pop(),hi=ks.find(k=>k>f);FX[f]=lo!=null&&hi!=null?K[lo]+(K[hi]-K[lo])*(f-lo)/(hi-lo):lo!=null?K[lo]+(f-lo)*G.ww*dir:K[hi]-(hi-f)*G.ww*dir}
+   g.save();g.globalAlpha=.4;g.fillStyle='#f3b58c';const xs=FX.slice(1),xa=Math.min(...xs),xb=Math.max(...xs);
+   for(let f=1;f<=5;f++){const len=[.3,.42,.46,.44,.36][f-1]*kh,tip=ky+kh*.5-(f===1?-kh*.14:0);rr(g,FX[f]-G.ww*.32,tip-G.ww*.3,G.ww*.64,len,G.ww*.32);g.fill()}
+   rr(g,xa-G.ww*.55,ky+kh*.84,xb-xa+G.ww*1.1,kh*.16,12);g.fill();g.restore();
+   for(let f=1;f<=5;f++){const played=K[f]!=null;g.globalAlpha=played?1:.55;dot(g,FX[f],ky+kh*.5-(f===1?-kh*.14:0),G.ww*.3,c,f);g.globalAlpha=1}};
+  hand(R,'#ea580c',false);hand(L,'#1c7ed6',true)}}};
+/* ---------- som ---------- */
+let ac=null,on=false,t0=0,bpm=70,mode='A',sched=0;
+function pno(m,at,len){const f=440*Math.pow(2,(m-69)/12),o=ac.createGain();o.gain.setValueAtTime(.0001,at);o.gain.exponentialRampToValueAtTime(.18,at+.005);o.gain.exponentialRampToValueAtTime(.05,at+.3);o.gain.exponentialRampToValueAtTime(.0001,at+len+.25);o.connect(ac.destination);
+ [[1,1],[2,.4],[3,.15],[4,.08]].forEach(([h,a])=>{const s=ac.createOscillator(),gg=ac.createGain();s.frequency.value=f*h;gg.gain.value=a;s.connect(gg);gg.connect(o);s.start(at);s.stop(at+len+.3)})}
+function click(at,acc){const s=ac.createOscillator(),gg=ac.createGain();s.type='square';s.frequency.value=acc?2000:1650;gg.gain.setValueAtTime(.12,at);gg.gain.exponentialRampToValueAtTime(.0001,at+.04);s.connect(gg);gg.connect(ac.destination);s.start(at);s.stop(at+.05)}
+function pump(){if(!on)return;const spb=60/bpm,now=ac.currentTime;while(sched<now+.3){const beat=Math.round((sched-t0)/spb),bb=((beat%(LEN+4))+LEN+4)%(LEN+4)-4;
+  if(bb>=-4)click(sched,bb%4===0);EV.forEach(e=>{if(e.t===bb)e.k.forEach(n=>pno(n.m,sched,e.d*spb*.9))});sched+=spb}}
+/* ---------- tela ---------- */
+const cv=document.getElementById('cv'),tabs=document.getElementById('tabs'),info=document.getElementById('info');
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.style.height=Math.min(560,Math.max(440,innerHeight-330))+'px';const h=cv.getBoundingClientRect().height;cv.width=r.width*d;cv.height=h*d}
+function setMode(k){mode=k;tabs.innerHTML=Object.keys(MODES).map(q=>`<button class="${q===k?'on':''}" data-k="${q}">${MODES[q].n}</button>`).join('');
+ const M=MODES[k];info.innerHTML=`<h2>${M.n}</h2><p class="like">Parecido com: ${M.like}</p><div class="pc"><div class="p"><b>Bom</b>${M.pro}</div><div class="c"><b>Cuidado</b>${M.con}</div></div>`}
+tabs.onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.k)};
+const wall=performance.now()/1000;
+function frame(){const d=devicePixelRatio||1,g=cv.getContext('2d'),W=cv.width/d,H=cv.height/d;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+ const now=on?ac.currentTime:performance.now()/1000-wall,base=on?t0:0,beats=(now-base)*bpm/60,cyc=LEN+4,t=((beats%cyc)+cyc)%cyc-4;
+ if(on)pump();MODES[mode].draw(g,W,H,t);if(t<0){g.fillStyle='rgba(255,255,255,.75)';g.fillRect(0,0,W,H);g.fillStyle='#ea580c';g.font='900 80px Nunito';g.textAlign='center';g.fillText(Math.ceil(-t),W/2,H/2)}
+ requestAnimationFrame(frame)}
+document.getElementById('play').onclick=e=>{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(on){on=false;e.target.textContent='Tocar';return}ac.resume();on=true;t0=ac.currentTime+.1;sched=t0;e.target.textContent='Parar'};
+document.getElementById('spd').onclick=e=>{bpm=bpm===70?50:bpm===50?90:70;e.target.textContent=bpm+' bpm';if(on){t0=ac.currentTime+.1;sched=t0}};
+addEventListener('resize',size);size();setMode('A');frame();
+</script>
+</body>
+</html>
