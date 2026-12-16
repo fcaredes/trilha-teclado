@@ -46,3 +46,9 @@ Um só botão de cor forte por tela, sempre embaixo. Secundários com contorno. 
 ## Ergonomia
 
 Toque ≥ 48 px (principal 62 px), cor nunca sozinha (tamanho/contorno/✓ juntos), Wake Lock durante a lição, aviso do modo silencioso do iPhone, animações param com "reduzir movimento".
+
+## Metrônomo e cascata (2026-12-16)
+
+Metrônomo livre com os mesmos controles da guitarra: compasso, som, aparência digital ou analógica, subdivisão, volume, acento e realce. Preferências aditivas em S.met, sem alterar o pulso dos exercícios. Todos os compassos estão disponíveis no metrônomo livre. Marcar andamento usa a média dos últimos toques.
+
+A cascata usa as posições reais das teclas no SVG, incluindo a centralização e a redução do teclado. O alinhamento é recalculado ao girar ou redimensionar a tela.
