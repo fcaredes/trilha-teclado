@@ -82,3 +82,33 @@ As aulas usam cartões do mascote com exemplo, som, pergunta e resumo. Cada liç
 **Execução:** os voicings mantêm as oitavas e as mãos das respostas. Dedos desconhecidos ficam sem número; não se aplica o dedilhado automático de chEv. Dó♭4 = MIDI 59 e Fá♭3 = MIDI 52, conservando a grafia da fonte. Os estudos mantêm semibreves em 4/4. Andamentos de 60/70 bpm, repetições e recortes são escolhas de treino do app, não indicações de BPM da apostila. A montagem chamada F6(9) na p.8 não foi usada: empregou-se a resposta legível do exercício 5.1, p.17.
 
 Revisão do bloco 11–13: smoke_test sem erro de JS; regressão de fontes, quiz, treino, prova e progresso; screenshots em 390×844. As cifras longas usam classe própria, separada dos pontos da legenda. O conversor preserva a oitava escrita de Dó♭ e Si♯. Na preparação da lição, o teclado fica visível; a visualização animada começa na execução.
+
+## Níveis 14–16 — implementação com fontes auditadas (2026-12-16)
+
+As aulas usam cartões do mascote com exemplo, som, pergunta e resumo. Cada lição tem prática ou perguntas de aplicação; o quiz, Treino do dia e prova seguem as regras dos níveis anteriores. As fontes abaixo são os resumos; nenhuma execução foi completada a partir de pontos interrogados.
+
+### Nível 14 — Arpejos e estudo técnico
+
+- **Preparar os sons do arpejo** (preArp): samuel-murad/_resumos/01 Harmonia Básica/Apostila - Harmonia Básica.pdf.md pp.22–23; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.17, ex.5.1.
+- **Inverter a tríade superior** (invSuper): samuel-murad/_resumos/02 Harmonia Moderna e Poliacordes/Apostila - Harmonia Moderna e Poliacordes.pdf.md p.7, três posições de C13(11#).
+- **Organizar o estudo técnico** (rotinaTec): samuel-murad/_resumos/02 Harmonia Moderna e Poliacordes/Apostila - Harmonia Moderna e Poliacordes.pdf.md pp.14–15; samuel-murad/_resumos/01 Harmonia Básica/Apostila - Harmonia Básica.pdf.md p.22.
+
+### Nível 15 — Harmonia funcional
+
+- **Função: preparar e chegar** (funcAv): harmonia-de-gigante/_resumos/01 Modulo 1 - Fundamentos Básicos/03 Harmonia Funcional.pdf.md p.1; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.17, ex.5.5.
+- **As tensões no desenho** (tensAv): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.5–9 e 17, ex.5.5.
+- **A cor menor antes da chegada** (modoAv): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.10 e 16, ex.3.4; harmonia-de-gigante/_resumos/02 Modulo 2 - Fundamentos Avançados/08 Empréstimo Modal.pdf.md p.1.
+
+### Nível 16 — Dominantes e SubV
+
+- **O trítono do dominante** (triAv): harmonia-de-gigante/_resumos/03 Modulo 3 - Fundamentos De Sobreposição/08 Voicing de Trítono.pdf.md p.1; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.17, ex.5.5.
+- **SubV: outra preparação** (subVAv): samuel-murad/_resumos/04 Rearmonização de A a Z/Apostila - Rearmonização.pdf.md p.7, antecipação C; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.16–17, montagens de C7(9) e G♭7(13).
+- **Dominante com tríade superior** (altAv): samuel-murad/_resumos/02 Harmonia Moderna e Poliacordes/Apostila - Harmonia Moderna e Poliacordes.pdf.md pp.6–7, D/C7.
+
+**Limites do bloco:** o nível 14 trabalha a preparação conceitual para arpejos, posições superiores escritas e organização do estudo. A apostila Harmonia Básica apenas recomenda Hanon; não contém as notas dos exercícios 1 e 2. Esses exercícios, arpejos prescritos e voicings quartais com oitavas indeterminadas não foram inventados nem incluídos como prova de execução. O título deixa claro o escopo de preparação técnica.
+
+No nível 15, as funções vêm da definição da Harmonia de Gigante; o som e as montagens vêm das respostas legíveis do Samuel Murad. Dominantes secundárias sem oitavas são tratadas como leitura harmônica, sem gerar uma mão automática. O estudo 3.4 mantém as quatro montagens legíveis.
+
+No nível 16, o SubV é trabalhado como conceito e comparação auditiva de montagens documentadas: C7(9) e G♭7(13) compartilham Mi3/Fá♭3 e Si♭3. A grade F♯7 → Fmaj7 é apresentada como cifra, sem inventar as vozes ou a duração interna do original. Diminutos de passagem sem execução legível continuam pendentes. As três posições de C13(♯11) são as da p.7 de Harmonia Moderna, sem dedilhado prescrito.
+
+A avaliação usa perguntas de aplicação para os conceitos e execução apenas onde as notas, oitavas e mãos estão determinadas. As preferências do metrônomo, a escolha de visualização e o progresso anterior permanecem preservados.
