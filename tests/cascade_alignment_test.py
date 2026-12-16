@@ -15,7 +15,7 @@ async def main():
    await pg.set_viewport_size({'width':width,'height':height})
    for id in ['cinco','escC','set7M','baixo','arp']:
     await pg.evaluate("(id)=>{openNode('l:'+id);let g=0;while(T.UI.les.steps[T.UI.les.i].t!=='play'&&g++<40)nextStep()}",id)
-    await pg.evaluate("fallStill()")
+    await pg.evaluate("document.querySelector('.les').classList.add('going');fallStill()")
     result=await pg.evaluate("""()=>{
      const cv=document.querySelector('#fcv'),r=cv.getBoundingClientRect(),d=devicePixelRatio,svg=document.querySelector('#kbw svg'),ctm=svg.getScreenCTM();
      let worst=0;

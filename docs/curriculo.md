@@ -35,11 +35,11 @@ Lições com teoria abrem com uma aula do mascote: notas, dedos, tom e semitom, 
 Técnicas usadas: uma ideia por cartão (carga cognitiva), desenho + som com o texto (codificação dupla), exemplo resolvido antes de ele tentar, pergunta no meio da aula (prática de recordar), resumo no fim; a revisão espaçada vem do Treino do dia e do quiz.
 Ajustes feitos para seguir os materiais: campo harmônico em tríades com **VII°** (diminuto) e graus em romano maiúsculo (I, IIm, IIIm, IV, V, VIm, VII°; menor: Im, II°, III, IVm, V7, VI, VII), como na apostila SM Harmonia Básica. A versão com 4 notas (VIIø, das tabelas do TEF) é explicada na aula. O V7 no campo menor (E7 em Lá menor) e as 4 tríades (maior, menor, aumentada, diminuta) também vêm do SM; ciclo das quartas na **Formação B** do TEF 5.1 (fundamental e 1ª inversão alternadas); add9 com a 9 colada na tônica, como na figura "D(add2)".
 
-## Níveis 11 a 20 (aparecem como "em breve" na trilha, `ROAD`)
+## Ordem prevista dos níveis 11 a 20
 
 Groove/neo soul (TEF 8) → II–V–I (TEF 9 com as imagens `09 Progressao/01 2 5 1 formação A`; VA96; HG 2) → Blues (TEF 10) → Arpejos e Hanon (TEF 11–12) → Harmonia funcional (HG 1) → Dominantes e SubV (HG 2; VA96) → Acordes em bloco (HG 3) → Rearmonização (VA96; SM 3) → Improviso (VA96 licks e padrões) → Show final.
 
-Esses cursos são quase só vídeo. Para montar cada nível sem inventar, falta transcrever os voicings das aulas (assistir e anotar as formações). Os PDFs que existem estão listados em `docs/Modelos/*/INDICE.md`.
+Os blocos implementados e suas fontes auditadas estão registrados abaixo. Conteúdo sem notas, mãos ou ritmo legíveis continua pendente; o roteiro previsto não autoriza completar essas lacunas.
 
 ## Como mostrar as lições (decisão de UX)
 
@@ -54,3 +54,31 @@ Notas caindo sobre o teclado (estilo Synthesia / Simply Piano) com a tecla acesa
 ## Visualização do player (2026-12-16)
 
 Cascata como padrão nos níveis 1–4; partitura correndo a partir do nível 5. O seletor Cascata/Partitura no player e no Praticar guarda a preferência em S.view (null = padrão do nível; fall ou score = escolha do aluno), sem alterar os campos antigos ou a versão do progresso. A partitura usa os mesmos eventos, alturas e durações da execução: MD na clave de sol, ME na clave de fá, linha fixa dourada e teclas acesas. Reduzir movimento conserva o desenho e troca a indicação apenas nas batidas.
+
+## Níveis 11–13 — implementação com fontes auditadas (2026-12-16)
+
+As aulas usam cartões do mascote com exemplo, som, pergunta e resumo. Cada lição tem prática ou perguntas de aplicação; o quiz, Treino do dia e prova seguem as regras dos níveis anteriores. As fontes abaixo são os resumos; nenhuma execução foi completada a partir de pontos interrogados.
+
+### Nível 11 — Groove e neo soul: voicings
+
+- **Cinco notas, duas mãos** (vg5): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.7–8.
+- **Um desenho, várias funções** (vc1): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.11–13; p.17, ex.5.1.
+- **Quatro cores em Fá** (coresF): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.14 e 17, ex.5.1.
+
+### Nível 12 — II–V–I
+
+- **II–V–I em Sol** (iiSol): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.10 e 16, últimos três acordes do ex.3.2.
+- **II–V–I em Fá** (iiFa): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.15 e 17, últimos três acordes do ex.5.5.
+- **II–V–I em Lá♭** (iiLab): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.15 e 18, últimos três acordes do ex.5.6.
+
+### Nível 13 — Blues: cores dominantes
+
+- **I e IV dominantes** (blDb): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.10 e 16, dois primeiros acordes do ex.3.5.
+- **A voz que resolve** (vozDom): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.17, final do ex.5.5.
+- **Dominantes e chegada** (domEstudo): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.10 e 16, ex.3.2.
+
+**Limites do bloco:** o tema 11 prepara os voicings úteis ao groove e neo soul; os resumos disponíveis não fornecem a levada do módulo 8 do Tecladista em Foco. Não foi criada síncope por suposição. O nível 12 cobre as três cadências maiores com montagens e mãos legíveis; formações A/B completas e cadências menores ficam pendentes. No nível 13, só os dois primeiros acordes legíveis do estudo 3.5 são tocados: não é uma grade completa de blues de 12 compassos. Walking bass, shuffle e riffs permanecem pendentes de resumo com notas e ritmo.
+
+**Execução:** os voicings mantêm as oitavas e as mãos das respostas. Dedos desconhecidos ficam sem número; não se aplica o dedilhado automático de chEv. Dó♭4 = MIDI 59 e Fá♭3 = MIDI 52, conservando a grafia da fonte. Os estudos mantêm semibreves em 4/4. Andamentos de 60/70 bpm, repetições e recortes são escolhas de treino do app, não indicações de BPM da apostila. A montagem chamada F6(9) na p.8 não foi usada: empregou-se a resposta legível do exercício 5.1, p.17.
+
+Revisão do bloco 11–13: smoke_test sem erro de JS; regressão de fontes, quiz, treino, prova e progresso; screenshots em 390×844. As cifras longas usam classe própria, separada dos pontos da legenda. O conversor preserva a oitava escrita de Dó♭ e Si♯. Na preparação da lição, o teclado fica visível; a visualização animada começa na execução.

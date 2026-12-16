@@ -35,6 +35,9 @@ button{font:inherit;cursor:pointer}
 .methead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}.methead>span{font-weight:800}.methead .btn{min-height:44px;padding:8px 12px;font-size:16px}.metstage{text-align:center;margin-top:0;padding:16px;transition:background .1s}.metstage.active.pulse{background:#fff7db;border-color:#f2b400}.metcount{font-size:100px;font-weight:900;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}.metanalog{width:220px;max-width:100%;height:165px;display:block;margin:0 auto}.metanalog+.metcount{font-size:56px}.metbeats{display:flex;justify-content:center;gap:9px;margin:14px 0}.metbeats i{display:block;width:22px;height:16px;border:2px solid #a19496;border-radius:5px;background:#f4f0f0}.metbeats i.a2{border-width:3px;border-color:#514447}.metbeats i.a1{border-color:#716467}.metbeats i.on{background:#ffc928;border-color:#8c6500}.mettap{width:100%;font-size:16px;min-height:48px}.metsub{text-align:center;font-size:14px;margin:8px 0}.metstage .muted{font-size:15px;margin-bottom:0}.metsheet{max-height:88dvh;overflow-y:auto}.metsheet .lbl{margin:12px 0 6px;font-size:15px}.metsheet .hs{gap:6px}.metsheet .hs button{font-size:15px;padding:8px 12px;min-height:40px}.metsheet .shok{position:sticky;bottom:-18px;background:#fff;padding:10px 0;margin-bottom:0}@media(prefers-reduced-motion:reduce){.metstage{transition:none}}
 
 .metsheet .hs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chh .cn.long,.learn .cn.long{font-size:clamp(36px,10.5vw,48px);width:auto;height:auto;background:none;border-radius:0;max-width:100%;overflow-wrap:anywhere}
+.les:not(.going) .fall{display:none}
+.kleg .khand{display:inline-flex;align-items:center;gap:5px;margin:0 6px 0 0;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -65,6 +68,7 @@ button{font:inherit;cursor:pointer}
 .toast{position:fixed;bottom:calc(150px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);font-weight:700;padding:12px 18px;border-radius:14px;max-width:calc(100% - 32px);text-align:center;animation:tin .25s}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-10px)}}
 .metsheet .hs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.les:not(.going) .fall{display:none}
 </style>
 <style>
 .path{display:flex;flex-direction:column;align-items:center;gap:30px;padding:66px 0 10px}
@@ -152,6 +156,7 @@ nav button{flex:1;max-width:150px;min-height:60px;border:0;background:none;color
 nav button svg{width:26px;height:26px}
 nav button.on{color:var(--pri)}
 .metsheet .hs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.les:not(.going) .fall{display:none}
 </style>
 <style>
 .les{max-width:560px;margin:0 auto;padding:12px 16px 170px}
@@ -264,7 +269,7 @@ nav button.on{color:var(--pri)}
 .tsl{min-height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;padding:3px 10px}
 .tsl.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .learn{display:grid;place-items:center;text-align:center;margin-top:12px}
-.learn .cn{font-size:110px}.cn.lg{font-size:clamp(44px,14vw,64px)}.learn .cn.lg{font-size:62px;margin:24px 0}.nxc b.lg{font-size:24px}
+.learn .cn{font-size:110px}.cn.long{font-size:clamp(44px,14vw,64px)}.learn .cn.long{font-size:62px;margin:24px 0}.nxc b.long{font-size:24px}
 .learn svg{width:min(72vw,290px);height:auto}
 .opts{display:grid;gap:10px;margin-top:16px}
 .opts.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -526,6 +531,7 @@ a{color:var(--pri);font-weight:700}
 @keyframes optOk{40%{transform:scale(1.06)}70%{transform:scale(.99)}}
 @media (prefers-reduced-motion:reduce){.act.good>div,.act.bad>div,.fbi,.fbi i,.fbc,.opt.right,.act.good .fbt{animation:none}.act.good .fbi svg path{animation:none;stroke-dashoffset:0}.fbi i{display:none}}
 .metsheet .hs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.les:not(.going) .fall{display:none}
 </style>
 <style>
 /* ===== teclado ===== */
@@ -607,6 +613,7 @@ a{color:var(--pri);font-weight:700}
 .beats.mtb i.on,.beats.mtb i.on:first-child{background:var(--gold)}.mtl{margin:0;font-size:15px}
 .hand2{display:block;width:100%;max-width:400px;margin:8px auto 0}
 .metsheet .hs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.les:not(.going) .fall{display:none}
 </style>
 
 
@@ -630,7 +637,7 @@ const $=id=>document.getElementById(id);
 
 /* ---------- estado ---------- */
 function blank(){return {met:metDefaults(),v:1,name:'',pin:'',block:1,xp:[],sess:{},play:{},goal:20,goalHit:{},les:{},quiz:{},lv:{1:today()},quizDay:{},sndTip:0,streakSeen:'',treino:{},view:null,
- prizes:{week:'Escolher o jantar de sexta',1:'Uma música à escolha para aprender',2:'Um passeio à escolha',3:'Fones de ouvido novos',4:'Prêmio grande combinado com a família',5:'Uma música à escolha para aprender',6:'Um passeio à escolha',7:'Um songbook à escolha',8:'Prêmio grande combinado com a família',9:'Uma música à escolha para aprender',10:'Prêmio grande combinado com a família'},
+ prizes:{week:'Escolher o jantar de sexta',1:'Uma música à escolha para aprender',2:'Um passeio à escolha',3:'Fones de ouvido novos',4:'Prêmio grande combinado com a família',5:'Uma música à escolha para aprender',6:'Um passeio à escolha',7:'Um songbook à escolha',8:'Prêmio grande combinado com a família',9:'Uma música à escolha para aprender',10:'Prêmio grande combinado com a família',11:'Prêmio combinado com a família',12:'Prêmio combinado com a família',13:'Prêmio combinado com a família',14:'Prêmio combinado com a família',15:'Prêmio combinado com a família',16:'Prêmio combinado com a família',17:'Prêmio combinado com a família',18:'Prêmio combinado com a família',19:'Prêmio combinado com a família',20:'Prêmio combinado com a família'},
  log:[],upd:0,grp:null,pinH:null,pinOld:null,req:0}}
 let S=blank();
 function fixS(){fixMet();if(![null,"fall","score"].includes(S.view))S.view=null;const b=blank();S.prizes=Object.assign({},b.prizes,S.prizes||{});S.les=S.les||{};S.treino=S.treino||{}}
@@ -911,13 +918,13 @@ const pcm=m=>((m%12)+12)%12,isB=m=>[1,3,6,8,10].includes(pcm(m));
 const hz=m=>440*2**((m-69)/12);
 const pcOf=n=>{const m=String(n).match(/^([A-G])([#b♯♭]?)/);return pcm(NOTES.indexOf(m[1])+({'#':1,'♯':1,'b':-1,'♭':-1}[m[2]]||0))};
 /* "C4" = Dó central (MIDI 60), "F#3", "Bb4" */
-const midi=s=>{const m=String(s).match(/^([A-G][#b]?)(-?\d)$/);return pcOf(m[1])+12*(+m[2]+1)};
+const midi=s=>{const m=String(s).match(/^([A-G][#b]?)(-?\d)$/);return NOTES.indexOf(m[1][0])+(m[1].includes('#')?1:m[1].includes('b')?-1:0)+12*(+m[2]+1)};
 /* nome com bemol quando o nome pedir (Bb, Eb…) ou quando o tom for de bemol */
 const nmP=(m,fl)=>(fl?PTB:PT)[pcm(m)];
 const nmC=(m,fl)=>(fl?CIFB:CIF)[pcm(m)];
 const cdn=c=>String(c).replace(/^([A-G])#/,'$1♯').replace(/^([A-G])b/,'$1♭').replace(/\/([A-G])#/,'/$1♯').replace(/\/([A-G])b/,'/$1♭').replace(/\(b(\d+)\)/g,'(♭$1)').replace(/\(#(\d+)\)/g,'(♯$1)').replace(/b5/,'♭5');
 const cnH=c=>esc(cdn(c)).replace(/[♭♯]/g,m=>'<span class="acx">'+m+'</span>');
-const cnc=c=>cdn(c).length>6?' lg':'';
+const cnc=c=>cdn(c).length>6?' long':'';
 /* Tipos de acorde: intervalos em semitons a partir da tônica (fórmulas da aula "Fórmula dos acordes", Tecladista em Foco,
    e da Harmonia Básica do Samuel Murad). Cifra brasileira: 7 = sétima menor, 7M = sétima maior, 9 = nona (add9 sem a sétima). */
 const CQ={'':[0,4,7],m:[0,3,7],'°':[0,3,6],'(#5)':[0,4,8],sus4:[0,5,7],sus2:[0,2,7],'4':[0,5,7],add9:[0,4,7,14],'9':[0,4,7,14],'m9':[0,3,7,14],'m(add9)':[0,3,7,14],
@@ -1000,7 +1007,7 @@ const pnoAll=(c,t,ms,len,v)=>ms.forEach((m,i)=>pno(c,t+i*.004,m,len,(v||.42)*(m<
    dica que vai sumindo, arXiv 2603.06253), no Desafio a cascata fica mais clara na 2ª volta. */
 const FALL={raf:0,cv:null,beats:4};
 function fallHTML(){const score=visualMode()==='score';return '<div class="fall'+(score?' score':'')+'" id="fall"><canvas id="fcv" role="img" aria-label="'+(score?'Partitura: direita na clave de sol e esquerda na clave de fá; faixa dourada marca agora':'Cascata: as notas chegam à linha dourada')+'"></canvas></div>'}
-function fallSetup(){const cv=$('fcv');if(!cv)return null;const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+function fallSetup(){const cv=$('fcv');if(!cv)return null;const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width||!r.height)return null;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
  const G=kbGeo(P.rg[0],P.rg[1],P.rg.gap),sx=cv.width/(G.TW+4);P.pos=[];let a=0;P.ev.forEach((e,i)=>{P.pos[i]=a;a+=e.d||1});FALL.cv=cv;FALL.G=G;FALL.sx=sx;FALL.d=d;FALL.keys={};
  const svg=document.querySelector('#kbw svg.kb'),ctm=svg&&svg.getScreenCTM();
  if(ctm)svg.querySelectorAll('.ky').forEach(key=>{const rect=key.querySelector('rect'),m=Number(key.id.slice(1)),pt=svg.createSVGPoint();pt.x=Number(rect.getAttribute('x'));pt.y=Number(rect.getAttribute('y'));const at=pt.matrixTransform(ctm);FALL.keys[m]={x:(at.x-r.left)*d,w:Number(rect.getAttribute('width'))*ctm.a*d}});
@@ -1133,7 +1140,7 @@ function chBlk(i){const g=P.ev[i].g;if(g==null)return[i];let a=i,b=i;while(a>0&&
 function nextCh(i){const L=P.ev.length;for(let k=1;k<=L;k++){const x=P.ev[(i+k)%L];if(x.ch&&x.ch!==P.ev[i].ch)return{e:x,k}}return null}
 function kbHTML(mk){return kbSVG(P.rg[0],P.rg[1],mk,{fl:P.fl,gap:P.rg.gap})}
 function legHTML(){const hs=new Set(P.ev.flatMap(e=>e.k.map(n=>n.h))),fg=P.ev.some(e=>e.k.some(n=>n.f));
- return `${fg?'Número = dedo (1 = polegar). ':''}${hs.has('e')?'<span class="nw"><span class="lg d"></span>mão direita</span> <span class="nw"><span class="lg e"></span>mão esquerda</span>':''}`}
+ return `${fg?'Número = dedo (1 = polegar). ':''}${hs.has('e')?'<span class="khand"><span class="lg d"></span>mão direita</span> <span class="khand"><span class="lg e"></span>mão esquerda</span>':''}`}
 function playerHTML(){const first=P.ev.findIndex(e=>e.k.length);const mk=isCh()?marksOf([P.ev[0]]):P.mk;
  return `<div class="pl"><div class="ci" id="ci"></div>${isCh()?`<div class="chh" id="ro1">${roHTML(first,'')}</div>`:`<div class="ro"><div class="ro1" id="ro1">${P.demo?'<small>Olhe e escute</small>':roHTML(first,'primeira')}</div></div>`}
  <div class="ro2" id="ro2">${P.laps===Infinity?'':'Volta 1 de '+P.laps}</div>
@@ -1195,7 +1202,7 @@ function buildTreino(){const b=curB(),d=Object.keys(S.treino||{}).length,ul=unlo
  const of=cat=>{const h=here.filter(id=>LES[id].cat===cat&&LES[id].tr),u=ul.filter(id=>LES[id].cat===cat&&LES[id].tr);return h.length?h:u};
  const steps=[];const add=(cat,title)=>{const ids=of(cat);if(!ids.length)return;const id=rot(ids),x=LES[id].tr();steps.push(Object.assign({title,ex:LES[id].n},x))};
  add('aq','Aquecimento');add('esc','Escala do dia');add('aco','Acordes do dia');add('acp','Acompanhamento');add('imp','Improviso');
- if(steps.length<3)add('teo','Revisão');
+ if(b>=11&&here.some(id=>LES[id].cat==='teo'))add('teo','Ideia do dia');else if(steps.length<3)add('teo','Revisão');
  const lv=S.lv[b]||'',nd=Object.keys(S.treino||{}).filter(x=>x>=lv&&x!==today()).length;
  return{k:'d',title:'Treino '+(nd+1),steps}}
 function buildLesson(k){if(k==='d')return buildTreino();
@@ -1492,11 +1499,7 @@ const BLOCKS=[
  {t:'Montar acordes',d:'Fórmula dos acordes · apojatura · dedilhado',l:['form','apoj','arp'],
   prova:['Montar 3 acordes que o coordenador pedir (ex.: E7, Fm, D7M)','Apojatura no Dó e no Fá','Dedilhado nas duas mãos em C–Am']}];
 /* Níveis seguintes, na ordem dos cursos: entram quando os materiais forem transcritos (docs/curriculo.md). */
-const ROAD=[['Groove e neo soul','Voicings de funk e neo soul · groove (Tecladista em Foco, módulo 8)'],['II–V–I','Formações A e B, maior e menor (Tecladista em Foco 9; VideoAula 96; Harmonia de Gigante)'],
- ['Blues no piano','Walking bass · shuffle · riff (Tecladista em Foco 10)'],['Arpejos e Hanon','Arpejos · Hanon 1 e 2 · acorde quartal (Tecladista em Foco 11 e 12)'],
- ['Harmonia funcional','Tensões · dominantes · diminuto e meio-diminuto (Harmonia de Gigante, módulo 1)'],['Dominantes e SubV','Trítono · SubV · diminutos de passagem (Harmonia de Gigante 2; VideoAula 96)'],
- ['Acordes em bloco','Harmonia em bloco · voicings quartais · drop 2 (Harmonia de Gigante 3)'],['Rearmonização','Inversão de baixo · aproximação · empréstimo modal (VideoAula 96; Samuel Murad)'],
- ['Improviso','Licks e padrões de 10, 12 e 16 notas (VideoAula 96)'],['Show final','Revisão de tudo']];
+const ROAD=[["Arpejos e Hanon", "Preparação técnica · material auditado"], ["Harmonia funcional", "Funções e tensões"], ["Dominantes e SubV", "Trítono e estruturas superiores"], ["Acordes em bloco", "Melodia harmonizada"], ["Rearmonização", "Trocar e preparar um alvo"], ["Improviso", "Linguagem, notas alvo e variações"], ["Show final", "Revisão de tudo"]];
 
 /* ---------- quiz do nível ---------- */
 function makeQuiz(){const b=curB(),gens=[];
@@ -1509,7 +1512,11 @@ function makeQuiz(){const b=curB(),gens=[];
  if(b>=6){const F=['C','Dm','Em','F','G','Am','B°'],D=['I','IIm','IIIm','IV','V','VIm','VII°'];gens.push(()=>{const i=Math.floor(Math.random()*7);return{type:'txt',q:'No campo de Dó maior, qual é o grau '+D[i]+'?',a:cdn(F[i]),opts:shuffle([cdn(F[i]),...shuffle(F.filter((_,j)=>j!==i)).slice(0,3).map(cdn)])}})}
  if(b>=8)gens.push(()=>({type:'txt',q:'Quantas notas tem a escala pentatônica?',a:'5',opts:['5','6','7','4']}));
  if(b>=9)gens.push(()=>{const Q=['C','F','B♭','E♭','A♭','D♭','G♭','B','E','A','D','G'],i=Math.floor(Math.random()*12),a=Q[(i+1)%12];return{type:'txt',q:'No ciclo das quartas, depois de '+Q[i]+' vem…',a,opts:shuffle([a,...shuffle(Q.filter(x=>x!==a&&x!==Q[i])).slice(0,3)])}});
- const qs=[];for(let i=0;i<10;i++)qs.push(pick(gens)());return{qs,i:0,ok:0,ans:null}}
+ const qs=[];if(b>=11&&ADVQ[b]){
+ const current=shuffle(ADVQ[b]),prior=shuffle(Object.keys(ADVQ).filter(n=>+n<b).flatMap(n=>ADVQ[n]));
+ for(const q of current.slice(0,8))qs.push(Object.assign({type:'txt'},avQ(q)));
+ while(qs.length<10){const pool=prior.length?prior:current;qs.push(Object.assign({type:'txt'},avQ(pool[(qs.length-8+pool.length)%pool.length])))}
+ }else for(let i=0;i<10;i++)qs.push(pick(gens)());return{qs,i:0,ok:0,ans:null}}
 function vQuizQ(){const Q=UI.les.quiz,q=Q.qs[Q.i];let top='';
  if(q.type==='key')top=`<div class="kbw st">${kbSVG(60,71,{[q.m]:{t:'',h:'d'}},{names:false})}</div>`;
  if(q.type==='ch'){const e=chEv(q.c,{inv:q.inv||0});top=`<div class="kbw st">${kbSVG(...kbRange(e.k.map(n=>n.m)),marksOf([e]),{names:false,fg:false})}</div>`}
@@ -1658,6 +1665,55 @@ const AU={
   {m:'E as que você já tocou com mais notas:',tbl:{h:['acorde','fórmula'],r:[['7 (dominante)','1 3 5 ♭7'],['7M','1 3 5 7'],['m7','1 ♭3 5 ♭7'],['add9 (C9 na cifra)','1 3 5 9'],['sus4','1 4 5']]}},
   {m:'Exemplo resolvido: <b>D7</b>. Escala de Ré: Ré, Mi, Fá♯, Sol, Lá, Si, Dó♯. Pegue 1, 3, 5 e o 7 meio tom abaixo: <b>Ré, Fá♯, Lá, Dó</b>.',mk:mkOf([62,66,69,72],{t:['1','2','3','5'],g:['1','3','5','♭7'],rt:0}),rg:[60,74],snd:[[62,66,69,72]],arp:1},
   {m:'Agora você monta.',q:{q:'Quais são as notas do Em?',opts:shuffle(['Mi, Sol, Si','Mi, Sol♯, Si','Mi, Sol, Si♭','Mi, Lá, Si']),a:'Mi, Sol, Si',why:'Escala de Mi: o 3 é Sol♯; baixando meio tom, Sol'}}])};
+
+
+/* Níveis avançados: alturas e mãos transcritas dos resumos; f=0 não prescreve dedo.
+   Cada origem e cada adaptação didática estão registradas em docs/curriculo.md. */
+const AV={};
+function avNotes(text,h){return text.split(' ').filter(Boolean).map(s=>{
+ const m=midi(s),letter='CDEFGAB'.indexOf(s[0]),acc=s.includes('b')?'♭':s.includes('#')?'♯':'';
+ return{m,h,f:0,nm:PTL[letter]+acc};
+})}
+function avEvent(id,d=4){const v=AV[id];return{k:[...avNotes(v.lh,'e'),...avNotes(v.rh,'d')],d,ch:v.c,lab:v.c}}
+function avCard(m,id){const ev=avEvent(id),ms=ev.k.map(n=>n.m);return{m,mk:marksOf([ev]),rg:kbRange(ms),snd:[ms]}}
+function avQ(q){return{q:q[0],a:q[1],opts:shuffle([q[1],...q.slice(2)]),why:q.why||''}}
+function avMC(q,pass=0){return Object.assign(mcQ('Sua vez',q[0],q[1],q.slice(2)),{pass})}
+function avDeck(x){const a=x.seq&&x.seq[0],z=x.seq&&x.seq[x.seq.length-1],cards=[];
+ cards.push(a?avCard(x.intro,a):{m:x.intro,flow:x.flow});
+ if(x.figure)cards.push(x.figure);
+ cards.push(a?Object.assign(avCard(x.solve,a),x.flow?{flow:x.flow}:{}):{m:x.solve,flow:x.flow,snd:x.snd});
+ cards.push({m:'Agora pense no exemplo.',q:avQ(x.q[0])});
+ if(x.after)cards.push(z?avCard(x.after,z):{m:x.after,big:x.big});
+ cards.push({m:'Leve estas ideias para o teclado.',sum:x.sum,cheer:1});
+ return aula(x.n,cards);
+}
+const ADVQ={};
+function addAdvanced(level,defs){ADVQ[level]=[];
+ defs.forEach(x=>{
+  ADVQ[level].push(...x.q);
+  AU[x.id]=()=>avDeck(x);
+  const events=()=>x.seq.map(id=>avEvent(id));
+  LES[x.id]={n:x.n,s:x.s||x.n,ic:x.theory?'quiz':x.cat==='imp'?'play':'chord',cat:x.cat||'aco',source:x.source,
+   b:()=>x.theory?x.q.map((q,i)=>avMC(q,i===x.q.length-1?1:0)):[
+    ...[...new Set(x.seq)].map(id=>({t:'learn',title:AV[id].c,lead:'Azul: esquerda. Laranja: direita. Monte as notas e toque juntas.',ev:[avEvent(id)],chord:AV[id].c})),
+    stp('see','Ver e ouvir','Escute a sequência: um acorde em cada compasso.',events(),{kind:'chord',bpm:60,laps:1,demo:true,ex:x.n}),
+    stp('play',x.n,x.free?'Crie uma frase sobre os acordes que o app toca.':x.play||'Ataque no primeiro tempo e sustente até a próxima troca.',events(),{kind:'chord',bpm:60,laps:2,demo:!!x.free,ex:x.n}),
+    stp('play','Desafio',x.free?'Varie sua frase e escute a chegada no acorde alvo.':'Mantenha os quatro tempos por acorde e troque sem parar.',events(),{kind:'chord',bpm:70,laps:2,demo:!!x.free,ex:x.n+' · desafio',pass:1})
+   ],
+   tr:()=>x.theory?avMC(pick(x.q)):stp('play',x.n,x.free?'Crie uma frase e escute a mudança dos acordes.':'Sustente cada acorde por quatro tempos.',events(),{kind:'chord',bpm:60,laps:2,demo:!!x.free,ex:x.n})
+  };
+ });
+}
+
+
+/* Bloco 11–13 — fontes nos resumos, sem completar dados incertos. */
+Object.assign(AV,{"gm1": {"c": "Gm7(11)", "lh": "G3 C4", "rh": "F4 Bb4 D5"}, "gm2": {"c": "Gm7(11)", "lh": "D3 G3", "rh": "C4 F4 Bb4"}, "amB": {"c": "Am7(11)", "lh": "A3 D4", "rh": "G4 C5 E5"}, "f69": {"c": "F6(9)", "lh": "A3 D4", "rh": "G4 C5 F5"}, "bb9": {"c": "B♭7M(9)", "lh": "A3 D4", "rh": "G4 C5 F5"}, "csus": {"c": "Csus", "lh": "G3 C4", "rh": "F4 Bb4 D5"}, "amA": {"c": "Am7(11)", "lh": "E3 A3", "rh": "D4 G4 C5"}, "d9": {"c": "D7(9)", "lh": "F#3 C4", "rh": "E4 A4 D5"}, "g9M": {"c": "G7M(9)", "lh": "F#3 B3", "rh": "E4 A4 D5"}, "c9": {"c": "C7(9)", "lh": "E3 Bb3", "rh": "D4 G4 C5"}, "fm9": {"c": "F7M(9)", "lh": "E3 A3", "rh": "D4 G4 C5"}, "bbm11": {"c": "B♭m7(11)", "lh": "F3 Bb3", "rh": "Eb4 Ab4 Db5"}, "eb9": {"c": "E♭7(9)", "lh": "G3 Db4", "rh": "F4 Bb4 Eb5"}, "ab9M": {"c": "A♭7M(9)", "lh": "G3 C4", "rh": "F4 Bb4 Eb5"}, "db9": {"c": "D♭7(9)", "lh": "F3 Cb4", "rh": "Eb4 Ab4 Db5"}, "gb13": {"c": "G♭7(13)", "lh": "Fb3 Bb3", "rh": "Eb4 Ab4 Db5"}, "g13": {"c": "G7(13)", "lh": "F3 B3", "rh": "E4 A4 D5"}});
+addAdvanced(11,[{"id": "vg5", "n": "Cinco notas, duas mãos", "seq": ["gm1", "gm2"], "cat": "aco", "source": "samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.7–8", "intro": "Um <b>voicing</b> é o jeito de distribuir as notas. Nos Five Note Chords, são <b>duas na esquerda e três na direita</b>.", "solve": "Exemplo resolvido: Gm7(11). A esquerda toca <b>Sol3 e Dó4</b>; a direita, <b>Fá4, Si♭4 e Ré5</b>.", "after": "O segundo desenho mantém a mesma cifra. Mudam as posições: esquerda Ré3 e Sol3; direita Dó4, Fá4 e Si♭4.", "sum": ["Cinco notas no total", "Duas na esquerda, três na direita", "A cifra pode ter mais de uma montagem"], "q": [["Quantas notas ficam na mão esquerda?", "2", "3", "5"], ["Quantas ficam na mão direita?", "3", "2", "4"], ["As duas montagens estudadas têm qual cifra?", "Gm7(11)", "G7M", "G", "G7"]]}, {"id": "vc1", "n": "Um desenho, várias funções", "seq": ["amB"], "cat": "aco", "source": "samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.11–13; p.17, ex.5.1", "intro": "A mesma montagem pode ganhar <b>funções diferentes</b>, conforme a tônica de referência. O curso chama isso de voicing compartilhado.", "solve": "Exemplo resolvido: neste <b>Am7(11)</b>, a esquerda toca Lá3 e Ré4. A direita toca Sol4, Dó5 e Mi5.", "after": "O conjunto VC1 também aparece associado a Fmaj7(9) e Dsus9. Uma lista de nomes para o mesmo conjunto não é uma sequência de trocas.", "sum": ["VC1 é um conjunto de cinco notas", "O contexto muda a função", "Lista de funções não significa progressão"], "q": [["O que muda a função do voicing compartilhado?", "A tônica de referência", "O número do dedo", "O volume"], ["No Am7(11) estudado, quais notas ficam na esquerda?", "Lá3 e Ré4", "Dó4 e Mi4", "Sol4 e Dó5"], ["Uma lista de funções alternativas é uma progressão?", "Não, são interpretações do conjunto", "Sim, sempre em quatro tempos", "Sim, sempre em dois tempos"]]}, {"id": "coresF", "n": "Quatro cores em Fá", "seq": ["f69", "amB", "bb9", "csus"], "cat": "acp", "source": "samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.14 e 17, ex.5.1", "intro": "Vamos aplicar as montagens em um estudo: <b>F6(9), Am7(11), B♭maj7(9) e Csus</b>.", "solve": "Exemplo resolvido: no F6(9), a esquerda toca <b>Lá3 e Ré4</b>; a direita, <b>Sol4, Dó5 e Fá5</b>.", "after": "A grade usa <b>4/4</b>: toque o acorde no tempo 1 e sustente pelos quatro tempos.", "sum": ["Um acorde por compasso", "Ataque junto no tempo 1", "Escute as notas que mudam entre os desenhos"], "q": [["Quantos tempos dura cada acorde deste estudo?", "4", "2", "1"], ["Qual acorde vem depois de F6(9)?", "Am7(11)", "Csus", "B♭maj7(9)"], ["Qual é o último acorde do estudo?", "Csus", "C7M", "Am7(11)"]]}]);
+BLOCKS.push({"t": "Groove e neo soul: voicings", "d": "Cinco notas · duas mãos · cores nos acordes", "prova": ["Montar Gm7(11) nas duas formações estudadas", "Explicar o desenho de duas notas na esquerda e três na direita", "Tocar o estudo em Fá com quatro tempos por acorde"], "l": ["vg5", "vc1", "coresF"]});
+addAdvanced(12,[{"id": "iiSol", "n": "II–V–I em Sol", "seq": ["amA", "d9", "g9M"], "cat": "aco", "source": "samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.10 e 16, últimos três acordes do ex.3.2", "intro": "Uma cadência <b>II–V–I</b> liga o segundo grau ao dominante e chega ao primeiro grau.", "solve": "Exemplo resolvido em Sol: <b>Am7(11) → D7(9) → Gmaj7(9)</b>.", "flow": ["ii: Am7(11)", "V: D7(9)", "I: Gmaj7(9)"], "after": "Do D7(9) para o Gmaj7(9), a direita repete Mi4, Lá4 e Ré5. Na esquerda, Dó4 desce para Si3.", "sum": ["ii = Am7(11)", "V = D7(9)", "I = Gmaj7(9)"], "q": [["Em Sol, qual acorde é o V desta cadência?", "D7(9)", "Am7(11)", "Gmaj7(9)"], ["Qual é o acorde de chegada?", "Gmaj7(9)", "D7(9)", "Am7(11)"], ["Do V para o I, qual mão repete as mesmas três notas?", "Direita", "Esquerda", "Nenhuma"]]}, {"id": "iiFa", "n": "II–V–I em Fá", "seq": ["gm1", "c9", "fm9"], "cat": "acp", "source": "samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.15 e 17, últimos três acordes do ex.5.5", "intro": "Agora a chegada é <b>Fá</b>. O caminho é Gm7(11), C7(9), Fmaj7(9).", "solve": "Exemplo resolvido: <b>Gm7(11) é ii</b>, <b>C7(9) é V</b> e <b>Fmaj7(9) é I</b>.", "flow": ["Gm7(11)", "C7(9)", "Fmaj7(9)"], "after": "Do C7(9) para o Fmaj7(9), a direita repete Ré4, Sol4 e Dó5. A esquerda troca Si♭3 por Lá3.", "sum": ["Chegada em Fá maior", "Um acorde por compasso", "Observe a pequena troca na esquerda"], "q": [["Qual é o ii em Fá neste estudo?", "Gm7(11)", "C7(9)", "Fmaj7(9)"], ["Qual acorde prepara a chegada em Fá?", "C7(9)", "Gmaj7(9)", "D7(9)"], ["Qual nota da esquerda desce na resolução?", "Si♭3 para Lá3", "Mi3 para Fá3", "Dó4 para Ré4"]]}, {"id": "iiLab", "n": "II–V–I em Lá♭", "seq": ["bbm11", "eb9", "ab9M"], "cat": "aco", "source": "samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.15 e 18, últimos três acordes do ex.5.6", "intro": "O mesmo caminho aparece em <b>Lá♭ maior</b>: B♭m7(11), E♭7(9), A♭maj7(9).", "solve": "Exemplo resolvido: <b>B♭m7(11) = ii</b>, <b>E♭7(9) = V</b>, <b>A♭maj7(9) = I</b>.", "flow": ["B♭m7(11)", "E♭7(9)", "A♭maj7(9)"], "after": "Na chegada ao A♭maj7(9), a direita mantém Fá4, Si♭4 e Mi♭5. Na esquerda, Ré♭4 desce para Dó4.", "sum": ["Mesma função em outro tom", "Quatro tempos por acorde", "Ouça a chegada no primeiro grau"], "q": [["Qual é a chegada desta cadência?", "A♭maj7(9)", "E♭7(9)", "B♭m7(11)"], ["Em Lá♭, o V estudado é…", "E♭7(9)", "C7(9)", "D7(9)"], ["A ordem das funções é…", "ii → V → I", "I → ii → V", "V → I → ii"]]}]);
+BLOCKS.push({"t": "II–V–I", "d": "Cadências em Sol, Fá e Lá♭ · condução das vozes", "prova": ["Reconhecer ii, V e I nas três cadências", "Tocar Am7(11)–D7(9)–Gmaj7(9)", "Tocar Gm7(11)–C7(9)–Fmaj7(9)", "Tocar B♭m7(11)–E♭7(9)–A♭maj7(9)"], "l": ["iiSol", "iiFa", "iiLab"]});
+addAdvanced(13,[{"id": "blDb", "n": "I e IV dominantes", "seq": ["db9", "gb13"], "cat": "aco", "source": "samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.10 e 16, dois primeiros acordes do ex.3.5", "intro": "No estudo em Ré♭, os graus <b>I e IV aparecem como dominantes</b>: D♭7(9) e G♭7(13).", "solve": "Exemplo resolvido: no D♭7(9), a esquerda toca <b>Fá3 e Dó♭4</b>; a direita, <b>Mi♭4, Lá♭4 e Ré♭5</b>.", "after": "No G♭7(13), a direita mantém as três notas. A esquerda passa para <b>Fá♭3 e Si♭3</b>. Fá♭ soa como Mi.", "sum": ["Trecho de dois acordes do estudo", "I7 = D♭7(9), IV7 = G♭7(13)", "Dó♭ soa como Si; Fá♭ soa como Mi"], "q": [["No estudo em Ré♭, qual é o IV7?", "G♭7(13)", "D♭7(9)", "A♭7(13)"], ["Dó♭ soa como qual tecla?", "Si", "Dó", "Ré"], ["Fá♭ soa como qual tecla?", "Mi", "Fá", "Sol♭"]]}, {"id": "vozDom", "n": "A voz que resolve", "seq": ["c9", "fm9"], "cat": "aco", "source": "samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.17, final do ex.5.5", "intro": "Uma pequena mudança pode mostrar a chegada: ouça o <b>C7(9) indo para Fmaj7(9)</b>.", "solve": "Exemplo resolvido: as três notas da direita ficam. Na esquerda, <b>Si♭3 desce para Lá3</b>.", "flow": ["C7(9)", "Fmaj7(9)"], "after": "Toque devagar e escute essa voz. O movimento está dentro dos acordes, mesmo quando a mão direita não muda.", "sum": ["A direita repete Ré4, Sol4 e Dó5", "Si♭3 desce para Lá3", "Trocar poucas notas também cria movimento"], "q": [["Qual nota muda na esquerda?", "Si♭3 para Lá3", "Mi3 para Fá3", "Sol3 para Dó4"], ["Qual é a chegada?", "Fmaj7(9)", "C7(9)", "Gm7(11)"], ["A direita muda nessa troca?", "Não", "Sim, muda as três notas", "Sim, sobe uma oitava"]]}, {"id": "domEstudo", "n": "Dominantes e chegada", "seq": ["g13", "c9", "amA", "d9", "g9M"], "cat": "acp", "source": "samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.10 e 16, ex.3.2", "intro": "O estudo começa com <b>G7(13) e C7(9)</b> e termina em uma cadência para Sol.", "solve": "Exemplo resolvido: depois dos dois primeiros acordes, vêm <b>Am7(11), D7(9) e Gmaj7(9)</b>.", "after": "Cada acorde ocupa quatro tempos. Escute a diferença entre o G7(13) inicial e o Gmaj7(9) de chegada.", "sum": ["Começo com dois dominantes", "Final ii–V–I em Sol", "Uma semibreve por acorde em 4/4"], "q": [["Qual acorde abre o estudo?", "G7(13)", "Gmaj7(9)", "Am7(11)"], ["Quais são os três acordes finais?", "Am7(11), D7(9), Gmaj7(9)", "C7(9), G7(13), D7(9)", "Gmaj7(9), D7(9), Am7(11)"], ["A sétima de G7 e a de Gmaj7 são iguais?", "Não, G7 tem 7ª menor e Gmaj7 tem 7ª maior", "Sim, só muda o nome", "Sim, muda apenas o volume"]]}]);
+BLOCKS.push({"t": "Blues: cores dominantes", "d": "I e IV do estudo em Ré♭ · vozes do dominante", "prova": ["Tocar o trecho D♭7(9)–G♭7(13) com quatro tempos por acorde", "Dizer as funções I7 e IV7 no estudo em Ré♭", "Tocar o estudo de dominantes com chegada em Sol", "Ouvir a resolução C7(9)–Fmaj7(9)"], "l": ["blDb", "vozDom", "domEstudo"]});
 
 /* ---------- improviso: base + escala marcada no teclado + dica de harmonia ---------- */
 const SY=id=>STY[id],bid=x=>String(x).split('@')[0];
