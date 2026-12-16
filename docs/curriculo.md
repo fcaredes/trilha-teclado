@@ -50,3 +50,7 @@ Notas caindo sobre o teclado (estilo Synthesia / Simply Piano) com a tecla acesa
 - Hipótese da orientação (dica demais atrapalha a retenção). https://pmc.ncbi.nlm.nih.gov/articles/PMC5486555
 - Dica que vai sumindo conforme o aluno acerta. https://arxiv.org/html/2603.06253v1
 - Análises de Simply Piano e Synthesia: https://americansongwriter.com/simply-piano-review/ · https://pianoers.com/synthesia-piano-review/ · https://hackernoon.com/lite/best-piano-learning-apps-in-2026-an-in-depth-comparison-of-music-education-technology
+
+## Visualização do player (2026-12-16)
+
+Cascata como padrão nos níveis 1–4; partitura correndo a partir do nível 5. O seletor Cascata/Partitura no player e no Praticar guarda a preferência em S.view (null = padrão do nível; fall ou score = escolha do aluno), sem alterar os campos antigos ou a versão do progresso. A partitura usa os mesmos eventos, alturas e durações da execução: MD na clave de sol, ME na clave de fá, linha fixa dourada e teclas acesas. Reduzir movimento conserva o desenho e troca a indicação apenas nas batidas.

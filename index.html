@@ -24,6 +24,13 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,sys
 h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
 button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.viewpick{display:flex;gap:4px;width:max-content;max-width:100%;padding:3px;border:1px solid var(--line);border-radius:13px;margin:6px 0 8px auto;background:#fff}
+.viewpick button{min-height:42px;border:0;border-radius:9px;padding:7px 13px;background:transparent;color:var(--muted);font:800 14px Nunito,system-ui;cursor:pointer}
+.viewpick button.on{background:var(--ink);color:#fff}
+.les:not(.going) .fall.score,.fall.score{height:250px;background:#fffdf7}
+@media(max-height:720px){.les:not(.going) .fall.score,.fall.score{height:220px}}
+
 </style>
 </head>
 <body>
@@ -614,11 +621,11 @@ const pk=p=>p.join('-');
 const $=id=>document.getElementById(id);
 
 /* ---------- estado ---------- */
-function blank(){return {v:1,name:'',pin:'',block:1,xp:[],sess:{},play:{},goal:20,goalHit:{},les:{},quiz:{},lv:{1:today()},quizDay:{},sndTip:0,streakSeen:'',treino:{},
+function blank(){return {v:1,name:'',pin:'',block:1,xp:[],sess:{},play:{},goal:20,goalHit:{},les:{},quiz:{},lv:{1:today()},quizDay:{},sndTip:0,streakSeen:'',treino:{},view:null,
  prizes:{week:'Escolher o jantar de sexta',1:'Uma música à escolha para aprender',2:'Um passeio à escolha',3:'Fones de ouvido novos',4:'Prêmio grande combinado com a família',5:'Uma música à escolha para aprender',6:'Um passeio à escolha',7:'Um songbook à escolha',8:'Prêmio grande combinado com a família',9:'Uma música à escolha para aprender',10:'Prêmio grande combinado com a família'},
  log:[],upd:0,grp:null,pinH:null,pinOld:null,req:0}}
 let S=blank();
-function fixS(){const b=blank();S.prizes=Object.assign({},b.prizes,S.prizes||{});S.les=S.les||{};S.treino=S.treino||{}}
+function fixS(){if(![null,"fall","score"].includes(S.view))S.view=null;const b=blank();S.prizes=Object.assign({},b.prizes,S.prizes||{});S.les=S.les||{};S.treino=S.treino||{}}
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){}
 fixS();
 
@@ -942,10 +949,10 @@ const pnoAll=(c,t,ms,len,v)=>ms.forEach((m,i)=>pno(c,t+i*.004,m,len,(v||.42)*(m<
    e é o que Synthesia e Simply Piano usam com iniciantes. Para não criar dependência da "cola" (hipótese da orientação, Adams 1971;
    dica que vai sumindo, arXiv 2603.06253), no Desafio a cascata fica mais clara na 2ª volta. */
 const FALL={raf:0,cv:null,beats:4};
-function fallHTML(){return matchMedia('(prefers-reduced-motion: reduce)').matches?'':`<div class="fall" id="fall"><canvas id="fcv" aria-hidden="true"></canvas></div>`}
+function fallHTML(){const score=visualMode()==='score';return '<div class="fall'+(score?' score':'')+'" id="fall"><canvas id="fcv" role="img" aria-label="'+(score?'Partitura: direita na clave de sol e esquerda na clave de fá; faixa dourada marca agora':'Cascata: as notas chegam à linha dourada')+'"></canvas></div>'}
 function fallSetup(){const cv=$('fcv');if(!cv)return null;const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
  const G=kbGeo(P.rg[0],P.rg[1],P.rg.gap),sx=cv.width/(G.TW+4);P.pos=[];let a=0;P.ev.forEach((e,i)=>{P.pos[i]=a;a+=e.d||1});FALL.cv=cv;FALL.G=G;FALL.sx=sx;FALL.d=d;return cv}
-function fallDraw(now){const cv=FALL.cv;if(!cv||!cv.isConnected)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height,G=FALL.G,sx=FALL.sx,d=FALL.d;g.clearRect(0,0,W,H);
+function fallDraw(now){const cv=FALL.cv;if(!cv||!cv.isConnected)return;if(visualMode()==='score'){scoreDraw(now);return}const g=cv.getContext('2d'),W=cv.width,H=cv.height,G=FALL.G,sx=FALL.sx,d=FALL.d;g.clearRect(0,0,W,H);
  const sd=60/P.bpm/P.sub,win=FALL.beats*60/P.bpm,pps=H/win,L=P.tl.length,CI=4*P.sub,t0=P.t0;
  /* linhas dos tempos (bem claras), para sentir o pulso */
  const bt=60/P.bpm,k0=Math.ceil((now-t0)/bt);for(let k=k0;k<k0+FALL.beats+1;k++){const y=H-((t0+k*bt)-now)*pps;if(y<0||y>H)continue;g.fillStyle=(k%4===0)?'rgba(29,20,22,.10)':'rgba(29,20,22,.05)';g.fillRect(0,y-1*d,W,1.5*d)}
@@ -966,9 +973,90 @@ function fallDraw(now){const cv=FALL.cv;if(!cv||!cv.isConnected)return;const g=c
   let x0=xl-pw-6*d;if(x0<2*d)x0=xr+8*d;if(x0+pw>W-2*d)x0=Math.max(2*d,xl-pw-8*d);const y0=Math.min(H-ph-6*d,yb-ph-4*d);if(y0<4*d||pills.some(p=>p.y0!=null&&Math.abs(p.y0-y0)<40*d&&p.y0>y0))return;pills.find(p=>p.e===e&&p.yb===yb).y0=y0;
   g.fillStyle='#1d1416';g.beginPath();g.roundRect?g.roundRect(x0,y0,pw,ph,9*d):g.rect(x0,y0,pw,ph);g.fill();g.fillStyle='#fff';g.textAlign='left';g.fillText(tx,x0+7*d,y0+18*d)});
  g.globalAlpha=1;g.fillStyle='#ffc928';g.fillRect(0,H-3*d,W,3*d)}
-function fallLoop(){FALL.raf=0;if(!M.on||!M.ctx)return;fallDraw(M.ctx.currentTime);FALL.raf=requestAnimationFrame(fallLoop)}
-function fallStart(){if(!fallSetup())return;P.t0=M.next;cancelAnimationFrame(FALL.raf);FALL.raf=requestAnimationFrame(fallLoop)}
+function fallLoop(){FALL.raf=0;if(!M.on||!M.ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;fallDraw(M.ctx.currentTime);FALL.raf=requestAnimationFrame(fallLoop)}
+function fallStart(){if(!fallSetup())return;P.t0=M.next;cancelAnimationFrame(FALL.raf);FALL.raf=0;fallDraw(M.ctx.currentTime);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)FALL.raf=requestAnimationFrame(fallLoop)}
 function fallStill(){if(!fallSetup())return;P.t0=0;fallDraw(4*60/P.bpm-.001)}
+
+
+/* Partitura correndo: alturas grafadas e durações usam os mesmos eventos e relógio do player. */
+function viewLevel(){
+ if(UI.les&&UI.les.k&&UI.les.k.startsWith('l:')){const id=UI.les.k.slice(2),n=BLOCKS.findIndex(b=>b.l.includes(id));if(n>=0)return n+1}
+ return curB();
+}
+function visualMode(){return S.view||((viewLevel()>=5)?'score':'fall')}
+function viewPickHTML(){const mode=visualMode();return '<div class="viewpick" role="group" aria-label="Como mostrar as notas">'+[['fall','Cascata'],['score','Partitura']].map(([v,t])=>'<button type="button" class="'+(mode===v?'on':'')+'" aria-pressed="'+(mode===v)+'" data-act="pview" data-arg="'+v+'">'+t+'</button>').join('')+'</div>'}
+function scorePitch(n){
+ const name=n.nm||nmP(n.m,P.fl),i=['Dó','Ré','Mi','Fá','Sol','Lá','Si'].findIndex(s=>name.startsWith(s));
+ const li=i<0?[0,0,1,1,2,3,3,4,4,5,5,6][pcm(n.m)]:i;
+ let alt=pcm(n.m-LPC[li]);if(alt>6)alt-=12;
+ const octave=(n.m-LPC[li]-alt)/12-1;
+ return{step:octave*7+li,acc:alt>0?'♯'.repeat(alt):alt<0?'♭'.repeat(-alt):''};
+}
+function scoreValue(beats){
+ const dotted=[3,1.5,.75,.375].some(x=>Math.abs(x-beats)<.001),base=dotted?beats/1.5:beats;
+ return{open:base>=2,stem:base<4,flags:base<.49?2:base<.99?1:0,dot:dotted,whole:base>=4};
+}
+function scoreSegments(){
+ const out=[];P.ev.forEach((e,i)=>{let at=P.pos[i]/P.sub,left=(e.d||1)/P.sub;
+ while(left>.001){const barLeft=4-(at%4),limit=Math.min(left,barLeft),len=[4,3,2,1.5,1,.75,.5,.375,.25,.125].find(x=>x<=limit+.001)||limit;
+ out.push({e,at,len,tie:left-len>.001});at+=len;left-=len}});
+ return out;
+}
+function scoreDraw(now){
+ const cv=FALL.cv,g=cv.getContext('2d'),d=FALL.d,W=cv.width/d,H=cv.height/d,spb=60/P.bpm,sd=spb/P.sub;
+ const base={d:4*7+2,e:2*7+4},ext={d:[0,8],e:[0,8]};
+ P.ev.forEach(e=>e.k.forEach(n=>{const h=n.h==='e'?'e':'d',r=scorePitch(n).step-base[h];ext[h][0]=Math.min(ext[h][0],r);ext[h][1]=Math.max(ext[h][1],r)}));
+ const span=h=>ext[h][1]-ext[h][0],unit=Math.min(6,(H-115)/Math.max(16,span('d')+span('e'))),yStart={d:50,e:100+span('d')*unit};
+ const yOf=(h,r)=>yStart[h]+(ext[h][1]-r)*unit,anchor=Math.max(106,W*.33),ppb=(W-anchor-20)/3;
+ const elapsed=(now-P.t0)/sd-4*P.sub,L=P.tl.length,lap0=Math.max(0,Math.floor(elapsed/L)-1),fade=P.fade&&elapsed>=L?.32:1,segments=scoreSegments();
+ g.save();g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+ g.fillStyle='#fffdf7';g.fillRect(0,0,W,H);
+ ['d','e'].forEach(h=>{
+  g.fillStyle=h==='e'?'#165d9e':'#9a3412';g.font='800 12px Nunito,system-ui';g.textAlign='left';g.fillText(h==='e'?'Esquerda · fá':'Direita · sol',8,yStart[h]-14);
+  g.strokeStyle='#938387';g.lineWidth=1;
+  for(let k=0;k<=8;k+=2){const y=yOf(h,k);g.beginPath();g.moveTo(9,y);g.lineTo(W-8,y);g.stroke()}
+  const bottom=yOf(h,0);g.fillStyle='#1d1416';g.font=(unit*10.5)+'px "Segoe UI Symbol",serif';g.fillText(h==='e'?'𝄢':'𝄞',10,bottom+unit*2);
+ });
+ g.fillStyle='rgba(255,201,40,.2)';g.fillRect(anchor-10,16,20,H-24);g.fillStyle='#ffc928';g.fillRect(anchor-2,16,4,H-24);
+ g.save();g.beginPath();g.rect(54,14,W-54,H-16);g.clip();
+ const beat=(now-P.t0)/spb-4;
+ for(let k=Math.floor(beat)-1;k<beat+6;k++){const x=anchor+(k-beat)*ppb;if(x<54||x>W)continue;
+  if(k>=0&&k%4===0){g.strokeStyle='#c6babe';g.lineWidth=1;g.beginPath();g.moveTo(x,yOf('d',8));g.lineTo(x,yOf('e',0));g.stroke()}}
+ for(let lap=lap0;lap<lap0+3;lap++){
+  if(P.laps!==Infinity&&lap>=P.laps)break;
+  segments.forEach(seg=>{
+   const ts=P.t0+(4*P.sub+lap*L+seg.at*P.sub)*sd,te=ts+seg.len*spb,on=ts<=now&&te>now;
+   let x=anchor+(ts-now)/spb*ppb;if(on)x=anchor;
+   if(x<40||x>W+24)return;
+   const value=scoreValue(seg.len),notes=seg.e.k;
+   g.globalAlpha=fade*(on?1:.8);
+   if(!notes.length){['d','e'].forEach(h=>{g.fillStyle='#6b5b5e';g.font='28px "Segoe UI Symbol",serif';g.textAlign='center';g.fillText(value.whole?'𝄻':seg.len>=2?'𝄼':value.flags>1?'𝄿':value.flags?'𝄾':'𝄽',x,yOf(h,4)+8)});return}
+   ['d','e'].forEach(h=>{
+    const ns=notes.filter(n=>(n.h==='e'?'e':'d')===h).sort((a,b)=>a.m-b.m);if(!ns.length)return;
+    const col=h==='e'?'#1c7ed6':'#ea580c',ys=ns.map(n=>yOf(h,scorePitch(n).step-base[h]));
+    ns.forEach((n,ni)=>{
+     const p=scorePitch(n),r=p.step-base[h],y=ys[ni],offset=ni&&Math.abs(y-ys[ni-1])<unit*1.5?11:0,X=x+offset;
+     g.strokeStyle=col;g.lineWidth=1.5;
+     for(let k=r<0?-2:10;r<0?k>=r:k<=r;k+=r<0?-2:2){const yy=yOf(h,k);g.beginPath();g.moveTo(X-12,yy);g.lineTo(X+12,yy);g.stroke()}
+     if(p.acc){g.fillStyle=col;g.font='20px "Segoe UI Symbol",serif';g.textAlign='right';g.fillText(p.acc,X-12-(ni%2)*7,y+6)}
+     g.beginPath();g.ellipse(X,y,value.whole?9:7.8,5.4,-.3,0,Math.PI*2);g.fillStyle=value.open?'#fffdf7':col;g.fill();g.strokeStyle=col;g.lineWidth=2.2;g.stroke();
+     if(value.dot){g.beginPath();g.arc(X+14,y-unit*.3,2,0,7);g.fillStyle=col;g.fill()}
+     if(seg.tie){const end=anchor+(te-now)/spb*ppb;if(end>X+17){g.beginPath();g.moveTo(X+4,y+10);g.quadraticCurveTo((X+end)/2,y+22,end-5,y+10);g.lineWidth=1.3;g.stroke()}}
+    });
+    if(value.stem){const low=Math.max(...ys),high=Math.min(...ys),sx=x+7,top=high-28;g.strokeStyle=col;g.lineWidth=1.7;g.beginPath();g.moveTo(sx,low);g.lineTo(sx,top);g.stroke();
+     for(let f=0;f<value.flags;f++){const y=top+f*7;g.beginPath();g.moveTo(sx,y);g.bezierCurveTo(sx+18,y+6,sx+15,y+17,sx+6,y+22);g.stroke()}}
+   });
+  });
+ }
+ g.restore();g.globalAlpha=1;g.restore();
+}
+function changePlayerView(v){
+ if(v!=='fall'&&v!=='score')return;S.view=v;save();
+ document.querySelectorAll('[data-act="pview"]').forEach(b=>{const on=b.dataset.arg===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ const stage=$('fall');if(!stage)return;stage.classList.toggle('score',v==='score');const cv=$('fcv');if(cv)cv.setAttribute('aria-label',v==='score'?'Partitura: direita na clave de sol e esquerda na clave de fá; faixa dourada marca agora':'Cascata: as notas chegam à linha dourada');
+ if(!fallSetup())return;
+ if(M.on&&M.ctx){fallDraw(M.ctx.currentTime);if(!FALL.raf&&!matchMedia('(prefers-reduced-motion: reduce)').matches)FALL.raf=requestAnimationFrame(fallLoop)}else fallStill();
+}
 
 const lhTxt=a=>{const t=a.map(n=>n.nm||nmP(n.m));return esc(a.length===2&&t[0]===t[1]&&a[1].m-a[0].m===12?t[0]+' em oitava':t.join(' '))};
 /* ---------- player: acende a tecla (ou o acorde) da vez no tempo do clique ---------- */
@@ -994,7 +1082,7 @@ function legHTML(){const hs=new Set(P.ev.flatMap(e=>e.k.map(n=>n.h))),fg=P.ev.so
 function playerHTML(){const first=P.ev.findIndex(e=>e.k.length);const mk=isCh()?marksOf([P.ev[0]]):P.mk;
  return `<div class="pl"><div class="ci" id="ci"></div>${isCh()?`<div class="chh" id="ro1">${roHTML(first,'')}</div>`:`<div class="ro"><div class="ro1" id="ro1">${P.demo?'<small>Olhe e escute</small>':roHTML(first,'primeira')}</div></div>`}
  <div class="ro2" id="ro2">${P.laps===Infinity?'':'Volta 1 de '+P.laps}</div>
- ${fallHTML()}<div class="kbw" id="kbw">${kbHTML(mk)}</div><div class="beats" id="beats"><i></i><i></i><i></i><i></i></div><p class="muted kleg">${legHTML()}</p></div>`}
+ ${viewPickHTML()}${fallHTML()}<div class="kbw" id="kbw">${kbHTML(mk)}</div><div class="beats" id="beats"><i></i><i></i><i></i><i></i></div><p class="muted kleg">${legHTML()}</p></div>`}
 function playerStart(){const tone=P.demo?s=>{const j=s-4*P.sub;if(j<0||j>=P.tl.length*P.laps)return 0;const i=P.tl[j%P.tl.length];if(i<0)return 0;const e=P.ev[i];return e.k.length?{ms:e.k.map(n=>n.m),len:(e.d||1)*60/P.bpm/P.sub*.95}:0}:null;
  M.start({bpm:P.bpm,sub:P.sub,cb:playerStep,tone});const w=$('kbw');if(w)w.classList.add('run');fallStart()}
 function exName(){if(UI.les&&!UI.les.done){const st=UI.les.steps[UI.les.i];if(st&&st.ex)return st.ex;return UI.les.title}return UI.pname||''}
@@ -1004,7 +1092,7 @@ function ciShow(ci,k){if(!ci)return;const first=!ci.classList.contains('on')||!c
 function playerStop(){M.stop();cancelAnimationFrame(FALL.raf);FALL.raf=0;UI.irun=null;document.querySelectorAll('.les.going').forEach(x=>x.classList.remove('going'));const w=$('kbw');if(w){w.classList.remove('run');w.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'))}const ci=$('ci');if(ci)ci.classList.remove('on')}
 const loopChip=n=>`<span class="lpc">${svgI('loop')}Repetição ${n}</span>`;
 function lights(n,cls){const bs=document.querySelectorAll('#beats i');bs.forEach((x,i)=>x.classList.toggle('on',cls(i)));const b=$('bnum');if(b){const k=[...bs].findIndex(x=>x.classList.contains('on'));if(k>=0){b.textContent=k+1;b.classList.remove('off')}}}
-function playerStep(s){const CI=4*P.sub,ci=$('ci');
+function playerStep(s){if(matchMedia('(prefers-reduced-motion: reduce)').matches&&M.ctx&&FALL.cv)fallDraw(M.ctx.currentTime);const CI=4*P.sub,ci=$('ci');
  if(s<CI){if(s%P.sub===0&&ci)ciShow(ci,4-s/P.sub);lights(4,i=>i===Math.floor(s/P.sub)%4);return}
  if(ci)ci.classList.remove('on');const j=s-CI,L=P.tl.length;if(j>=L*P.laps){playerStop();P.onEnd&&P.onEnd();return}
  lights(4,i=>i===Math.floor(j/P.sub)%4);const r2=$('ro2'),lap=Math.floor(j/L)+1;if(r2)r2.innerHTML=UI.les&&UI.les.loop?loopChip(lap):P.laps!==Infinity?'Volta '+lap+' de '+P.laps:'';
@@ -1562,7 +1650,7 @@ const PM={esc:{n:'Escalas',ic:'scale',d:'Subir e descer no seu tempo'},aco:{n:'A
  aq:{n:'Aquecimento',ic:'tec',d:'Dedos e técnica'},imp:{n:'Improviso',ic:'play',d:'Base para tocar por cima'},met:{n:'Metrônomo',ic:'metro',d:'Só o clique'}};
 const pracItems=k=>unlockedL().filter(id=>LES[id].cat===k&&LES[id].tr);
 function vPrac(){
- if(!UI.pfull)return `<div class="wrap"><div class="ph"><h1 style="font-size:32px">Praticar</h1></div><p class="muted" style="margin:4px 0 0">Toque livre, do jeito que quiser. A rotina guiada fica no Treino do dia, na Trilha.</p>
+ if(!UI.pfull)return `<div class="wrap"><div class="ph"><h1 style="font-size:32px">Praticar</h1></div><p class="muted" style="margin:4px 0 0">Toque livre, do jeito que quiser. A rotina guiada fica no Treino do dia, na Trilha.</p>${viewPickHTML()}
   <div class="pgrid">${Object.keys(PM).map(k=>{const n=k==='met'?1:pracItems(k).length;return `<button class="pcard${n?'':' off'}" data-act="popen" data-arg="${k}" ${n?'':'disabled'}><span class="pic">${svgI(PM[k].ic)}</span><b>${PM[k].n}</b><small>${n?PM[k].d:'Libera na Trilha'}</small></button>`}).join('')}</div></div>`;
  const k=UI.prac;let body='';
  if(k==='met'){UI.pname='Metrônomo';setupPlayer({ev:[{k:[],d:1}],bpm:UI.pbpm});body=`<div class="card mtc"><div class="bnum${M.on?'':' off'}" id="bnum">1</div><div class="beats mtb" id="beats"><i></i><i></i><i></i><i></i></div><p class="muted mtl">Compasso 4/4</p></div>`}
@@ -1860,6 +1948,7 @@ function askPin(title,ok){pinOk=ok;modal(`<div class="card"><h2>${title}</h2><la
 function showRight(){const r=document.querySelector('.opt.right'),a=$('act');if(!r||!a)return;const y=r.getBoundingClientRect().bottom,lim=a.getBoundingClientRect().top-12;if(y>lim)window.scrollBy({top:y-lim,behavior:'instant'})}
 /* ---------- ações ---------- */
 const A={
+ pview:v=>changePlayerView(v),
  go:v=>{playerStop();if((v==='disputa'||v==='pais')&&UI.dsp)UI.dsp.first=1;if(v==='prac'){UI.pfull=false}if(v==='met')UI.pbpm=60;UI.view=v;UI.les=null;if(v!=='pais')UI.parent=false;render();if(v==='home')scrollCur();else window.scrollTo(0,0);maybeStreak()},
  lvo:v=>{UI.lvo=UI.lvo||{};UI.lvo[v]=!UI.lvo[v];render()},
  home:()=>{playerStop();const L=UI.les;UI.jd=L&&L.done?L.k:null;UI.les=null;UI.view='home';render();UI.jd=null;scrollCur();if(document.querySelector('.nw.pop'))setTimeout(maybeStreak,1500);else maybeStreak()},
@@ -1939,7 +2028,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 if("scrollRestoration" in history)history.scrollRestoration="manual";
 render();if(UI.view==="home")scrollCur();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-if(/[?&]test(&|=|$)/.test(location.search))window.T={get S(){return S},get UI(){return UI},get A(){return A},get P(){return P},get BLOCKS(){return BLOCKS},get LES(){return LES},grpLeave:()=>grpLeave()};
+if(/[?&]test(&|=|$)/.test(location.search))window.T={get S(){return S},get UI(){return UI},get A(){return A},get P(){return P},get BLOCKS(){return BLOCKS},get LES(){return LES},scorePitch,scoreValue,visualMode,scoreSegments,grpLeave:()=>grpLeave()};
 }
 </script>
 </body>
