@@ -112,3 +112,44 @@ No nível 15, as funções vêm da definição da Harmonia de Gigante; o som e a
 No nível 16, o SubV é trabalhado como conceito e comparação auditiva de montagens documentadas: C7(9) e G♭7(13) compartilham Mi3/Fá♭3 e Si♭3. A grade F♯7 → Fmaj7 é apresentada como cifra, sem inventar as vozes ou a duração interna do original. Diminutos de passagem sem execução legível continuam pendentes. As três posições de C13(♯11) são as da p.7 de Harmonia Moderna, sem dedilhado prescrito.
 
 A avaliação usa perguntas de aplicação para os conceitos e execução apenas onde as notas, oitavas e mãos estão determinadas. As preferências do metrônomo, a escolha de visualização e o progresso anterior permanecem preservados.
+
+## Níveis 17–20 — implementação com fontes auditadas (2026-12-16)
+
+As aulas usam cartões do mascote com exemplo, som, pergunta e resumo. Cada lição tem prática ou perguntas de aplicação; o quiz, Treino do dia e prova seguem as regras dos níveis anteriores. As fontes abaixo são os resumos; nenhuma execução foi completada a partir de pontos interrogados.
+
+### Nível 17 — Acordes em bloco
+
+- **Vestir a melodia** (blocoMel): samuel-murad/_resumos/09 Aulas Bônus/Harmonia em bloco.pdf.md p.2.
+- **Sexta e diminuto** (sextaDim): samuel-murad/_resumos/09 Aulas Bônus/Harmonia em bloco.pdf.md p.2.
+- **Três posições do dominante** (blocoPos): samuel-murad/_resumos/02 Harmonia Moderna e Poliacordes/Apostila - Harmonia Moderna e Poliacordes.pdf.md p.7, três posições de C7(9#).
+
+### Nível 18 — Rearmonização
+
+- **Trocar o acorde alvo** (trocaAlvo): samuel-murad/_resumos/04 Rearmonização de A a Z/Apostila - Rearmonização.pdf.md pp.3–5; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.11–13, VC2.
+- **Preparar o acorde alvo** (preparaAlvo): samuel-murad/_resumos/04 Rearmonização de A a Z/Apostila - Rearmonização.pdf.md pp.3–4 e 7, II V I individual; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.15 e 17, ex.5.5.
+- **Conduzir uma voz** (conduzAlvo): samuel-murad/_resumos/02 Harmonia Moderna e Poliacordes/Apostila - Harmonia Moderna e Poliacordes.pdf.md p.12, conceito de Melodic Comping; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.17, final do ex.5.5.
+
+### Nível 19 — Improviso consciente
+
+- **Improvisar como linguagem** (lingImp): samuel-murad/_resumos/07 Mestre da Improvisação/Apostila - Mestre da Improvisação.pdf.md pp.6–8; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.17, montagem C7(9).
+- **Improvisar com uma chegada** (alvoImp): samuel-murad/_resumos/07 Mestre da Improvisação/Apostila - Mestre da Improvisação.pdf.md pp.9 e 15; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.15 e 17, final do ex.5.5.
+- **Mudar a forma da frase** (formaImp): samuel-murad/_resumos/07 Mestre da Improvisação/Apostila - Mestre da Improvisação.pdf.md pp.22–23.
+
+### Nível 20 — Show final
+
+- **Show: voicings** (showV): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.14 e 17, ex.5.1.
+- **Show: três cadências** (showII): samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.16–18, recortes dos ex.3.2, 5.5 e 5.6.
+- **Show: explicar a harmonia** (showH): samuel-murad/_resumos/04 Rearmonização de A a Z/Apostila - Rearmonização.pdf.md pp.3–7; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.17, C7(9).
+- **Show: sua frase** (showI): samuel-murad/_resumos/07 Mestre da Improvisação/Apostila - Mestre da Improvisação.pdf.md pp.9, 15 e 23; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.15 e 17, ex.5.5.
+
+**Limites e fidelidade do bloco:** os blocos C6 e Dº da aula bônus são exemplos auditivos/visuais com as notas absolutas da pauta. A pauta não determina a distribuição entre mãos; por isso o app não a inventa: os sons aparecem em cor neutra e a aplicação é avaliada por perguntas. A prática de posições usa as três montagens para ambas as mãos explicitamente escritas em Harmonia Moderna p.7. As inversões não escritas da proposta Barry Harris, voicings quartais sem oitava e drop 2 continuam pendentes.
+
+Na rearmonização, as grades de substituição e antecipação são explicadas como cifras. A apostila não fornece suas montagens; a execução prática usa os estudos de jazz citados, sem gerar posições automáticas para as substituições. A condução pela esquerda no exemplo C7(9) → Fmaj7(9) é distinguida do conceito de Melodic Comping nas vozes agudas.
+
+O improviso livre usa como acompanhamento as montagens exatas e as semibreves do estudo em Fá, tocadas pelo piano do app. A orientação de chegar na 3ª/7ª vem da p.15. Não foram criados licks prescritos de 10, 12 ou 16 notas: não há resumo legível desses padrões. O exemplo Dó5–Lá4–Fá4–Mi4 conserva três colcheias e Mi em colcheia ligada à semínima, total de três tempos, sem completar um quarto tempo. A audição usa 120 bpm como referência didática, sem alegar BPM original.
+
+O show final reúne os estudos citados e a criação livre. A concatenação das três cadências é uma montagem de revisão do app, identificada como recortes dos exercícios, sem atribuir ao curso uma nova grade original. Ao aprovar a prova 20, o estado passa para 21 e a trilha apresenta a conclusão; os prêmios antigos, XP, progresso e preferências são preservados.
+
+**Pendências gerais que não impedem usar os conteúdos publicados:** groove/neo soul com levada transcrita, II–V–I menor e formações A/B completas, walking bass/shuffle/riffs de blues, Hanon 1/2, arpejos prescritos, diminutos de passagem, quartais/drop 2 com alturas e os licks de 10/12/16 notas. São lacunas dos resumos disponíveis, não exercícios inventados. Os níveis 11–20 estão disponíveis com o recorte documentado em cada bloco.
+
+Na explicação de substituição por relativo, o desenho e o som exemplificam VC2 (Cmaj7(9)/Em7(11)), explicitamente documentado nas pp.11–13 de Fundamentos dos Acordes do Jazz. No cartão de SubV, o C7(9) desenhado é identificado como a dominante de referência de Fá; a cifra F♯7 é a preparação alternativa da grade, sem atribuir a ela o desenho do C7.

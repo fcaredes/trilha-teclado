@@ -31,6 +31,9 @@ async def main(first,last):
      return{question:cards.some(c=>c.q),sum:cards.at(-1).sum?.length||0,sound:cards.some(c=>c.snd),pass:steps.some(s=>s.pass),bad:ev.some(e=>e.k.some(n=>!Number.isFinite(n.m)||n.m<0||n.m>127||n.f!==0)),play:steps.findIndex(s=>s.t==='play')};
     }""")
     assert meta['question'] and meta['sum']>=3 and meta['sound'] and meta['pass'] and not meta['bad'],(id,meta)
+    if id=='formaImp':
+     assert await pg.evaluate("(()=>{const c=T.UI.les.steps[0].cards.filter(c=>c.rhythm);return c.length===2 && c.every(x=>x.rhythm.join(',')==='0.5,0.5,0.5,1.5')})()")
+     await pg.evaluate("()=>{const L=T.UI.les;L.ci=L.steps[0].cards.findIndex(c=>c.rhythm);T.A.aplay();L.ci=0}")
     await pg.screenshot(path=str(out/f'nivel-{lv}-{id}-aula.png'))
     await pg.evaluate("()=>{const L=T.UI.les;L.ci=L.steps[0].cards.findIndex(c=>c.q);render()}")
     await pg.evaluate("()=>{const q=T.UI.les.steps[0].cards[T.UI.les.ci].q;T.A.aans(String(q.opts.findIndex(x=>x!==q.a)))}")
@@ -66,9 +69,20 @@ async def main(first,last):
    assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth")
   assert await pg.evaluate("T.S.les.notas===1 && T.S.xp[0].n===31 && !!T.S.prizes[20]")
   if total==20 and last>=20:
-   await pg.evaluate("()=>{T.S.block=20;passLevel();T.A.close();T.A.go('prova')}")
+   await pg.wait_for_timeout(300)
+   await pg.evaluate("()=>{T.S.block=20;passLevel()}")
+   await pg.wait_for_timeout(300)
+   assert await pg.evaluate('T.S.block===21')
+   await pg.click('#modal [data-act=close]')
+   await pg.wait_for_timeout(300)
+   await pg.evaluate("T.A.go('prova')")
+   await pg.wait_for_timeout(300)
    assert await pg.locator('text=Trilha completa!').count()==1
    await pg.screenshot(path=str(out/'nivel-20-concluido.png'))
+   await pg.evaluate("()=>{T.A.go('prac');T.A.popen('aco');T.A.pitem('showV')}")
+   assert await pg.locator('.prac .hs .on').evaluate("e=>{const r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return r.left>=p.left-1 && r.right<=p.right+1}")
+   assert await pg.evaluate("document.querySelector('#kbw').getBoundingClientRect().bottom<=document.querySelector('.dock').getBoundingClientRect().top")
+   await pg.screenshot(path=str(out/'praticar-nivel20-selecionado.png'))
   assert not errors,errors
   await b.close()
  print(f'ok: níveis {first}–{min(last,total)}, fontes e progresso anterior preservados')
