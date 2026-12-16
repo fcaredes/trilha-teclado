@@ -49,6 +49,28 @@ async def main():
   assert await pg.evaluate("T.scorePitch({m:70,nm:'Si♭'}).step===34 && T.scorePitch({m:70,nm:'Si♭'}).acc==='♭'")
   assert await pg.evaluate("T.scorePitch({m:59,nm:'Dó♭'}).step===28")
   assert await pg.evaluate("T.scoreValue(4).whole && T.scoreValue(2).open && !T.scoreValue(1).open && T.scoreValue(.5).flags===1 && T.scoreValue(.25).flags===2 && T.scoreValue(1.5).dot")
+  # Uma alteração anterior precisa ser cancelada no mesmo compasso e pauta.
+  assert await pg.evaluate("""()=>{
+   const sharp={m:66,nm:'Fá♯',h:'d'},nat={m:65,nm:'Fá',h:'d'},left={m:65,nm:'Fá',h:'e'};
+   const seg=[sharp,left,nat,nat,nat].map((n,i)=>({at:i,e:{k:[n]}})),a=T.scoreAccidentals(seg,0,1,5);
+   return a.get('0:0').get(sharp)==='♯' && a.get('0:1').get(left)==='' && a.get('0:2').get(nat)==='♮' && a.get('0:3').get(nat)==='' && a.get('0:4').get(nat)==='';
+  }""")
+  assert await pg.evaluate("""()=>{
+   const sharp={m:66,nm:'Fá♯',h:'d'},nat={m:65,nm:'Fá',h:'d'},seg=[nat,sharp].map((n,i)=>({at:i,e:{k:[n]}}));
+   return T.scoreAccidentals(seg,1,1,2).get('1:0').get(nat)==='♮' && T.scoreAccidentals(seg,2,1,2).get('2:0').get(nat)==='';
+  }""")
+  # Grafia em bemóis e repetição curta: Mi♭ seguido de Mi no mesmo compasso.
+  await player('bl')
+  await pg.evaluate("""()=>{
+   T.P.fl=1;T.P.bpm=240;render();window.naturalSeen=false;
+   const ctx=document.querySelector('#fcv').getContext('2d'),draw=ctx.fillText.bind(ctx);
+   ctx.fillText=(txt,...args)=>{if(txt==='♮')window.naturalSeen=true;draw(txt,...args)};
+   T.A.pgo();
+  }""")
+  await pg.wait_for_timeout(5000)
+  assert await pg.evaluate('window.naturalSeen')
+  await pg.screenshot(path=str(OUT/'partitura-bequadro.png'))
+  await pg.evaluate('T.A.pstop()')
   # Sem movimento contínuo: duas pautas e teclado continuam disponíveis.
   await pg.emulate_media(reduced_motion='reduce')
   await player('set7M')

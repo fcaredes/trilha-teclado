@@ -52,3 +52,5 @@ Toque ≥ 48 px (principal 62 px), cor nunca sozinha (tamanho/contorno/✓ junto
 Metrônomo livre com os mesmos controles da guitarra: compasso, som, aparência digital ou analógica, subdivisão, volume, acento e realce. Preferências aditivas em S.met, sem alterar o pulso dos exercícios. Todos os compassos estão disponíveis no metrônomo livre. Marcar andamento usa a média dos últimos toques.
 
 A cascata usa as posições reais das teclas no SVG, incluindo a centralização e a redução do teclado. O alinhamento é recalculado ao girar ou redimensionar a tela.
+
+Na partitura, o bequadro cancela uma alteração anterior no mesmo compasso e na mesma pauta. A contagem se renova na barra de compasso e respeita as repetições do exercício. A grafia muda; alturas, ritmo e progresso continuam os mesmos.
