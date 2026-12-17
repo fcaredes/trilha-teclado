@@ -2,6 +2,8 @@
 
 ## Identificação dos instrumentos na Disputa (17/12/2026)
 
+**Entrada em outro app com o mesmo login:** o Firebase pode reconhecer o criador do grupo em uma instalação que ainda não tem cadastro local. A entrada importa a senha protegida do grupo e conclui o cadastro tanto para o criador quanto para convidados. A conferência de senha usa esse resumo criptográfico também para o criador; nenhuma senha temporária libera a Área do coordenador. Uma senha local anterior é preservada para restaurar ao sair. Criar outro grupo a partir dessa configuração conserva a senha protegida, sem tratar o marcador interno de cadastro como senha. `tests/join_test.py` reproduz o retorno indevido ao cadastro e cobre os quatro casos (criador/convidado, com/sem configuração local), recarga, senha errada/certa e preservação do XP, usando Firebase simulado.
+
 Os três apps reconhecem `guitarra`, `bateria` e `teclado` no campo `inst`. Cada participante aparece com o mascote do seu instrumento antes do nome, inclusive em grupos com um único instrumento. As imagens são versões estáticas dos desenhos originais dos apps, guardadas em `icons/mascote-*.svg` e incluídas no cache offline. Registros antigos sem `inst` continuam identificados como guitarra. Esta mudança não altera os documentos do Firebase, os grupos, as posições, os empates, o XP ou as aprovações.
 
 **Não é obrigatório.** Sem banco, o app guarda tudo no próprio celular (`localStorage`) e tem o código de backup na área dos pais. O banco serve para duas coisas:

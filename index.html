@@ -2059,8 +2059,8 @@ function fbGet(){if(fbP)return fbP;
   return {fs,db,uid:u.uid}})();
  fbP.catch(()=>{fbP=null});return fbP}
 async function hpin(salt,p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-/* A senha do coordenador: no aparelho dele fica S.pin; nos convidados, só a versão embaralhada (S.pinH). */
-async function pinCheck(v){if(S.pinH&&!(S.grp&&S.grp.own))return (await hpin(S.pinH.s,v))===S.pinH.h;return v===S.pin}
+/* A senha do grupo pode estar protegida em S.pinH também no novo app do criador. */
+async function pinCheck(v){if(S.pinH)return (await hpin(S.pinH.s,v))===S.pinH.h;return v===S.pin}
 const GCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const gCode=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>GCH[x%GCH.length]).join('');
 const inviteURL=id=>APPURL+'?d='+id;
@@ -2126,14 +2126,14 @@ async function doJoin(){const n=$('jname').value.trim().slice(0,30);if(!n){UI.jo
  UI.join={busy:1};render();
  try{const f=await fbGet();const g=await f.fs.getDoc(f.fs.doc(f.db,'g',UI.inv));if(!g.exists()){UI.join={err:'Código não encontrado. Confira o link com quem te convidou.'};render();return}
   const gd=g.data();const own=gd.own===f.uid;
-  S.name=n;if(!own){if(S.pin&&S.pin!=='#'&&!S.pinH)S.pinOld=S.pin;S.pinH=gd.ph;if(!S.pin)S.pin='#'}
+  S.name=n;if(S.pin&&S.pin!=='#'&&!S.pinH)S.pinOld=S.pin;S.pinH=gd.ph;if(!S.pin)S.pin='#'
   if(!S.lv||!Object.keys(S.lv).length)S.lv={1:today()};
   S.grp={id:UI.inv,own:own?1:0};save();await grpPush();
   UI.inv=null;UI.join=null;UI.dsp=null;UI.view='disputa';invDone();render()}
  catch(e){UI.join={err:navigator.onLine?'Não deu para entrar agora. Tente de novo.':'Precisa de internet para entrar na disputa.'};render()}}
 async function grpCreate(){const m=$('gmsg');m.textContent='Criando…';
  try{const f=await fbGet();const id=gCode(),s=gCode();
-  await f.fs.setDoc(f.fs.doc(f.db,'g',id),{own:f.uid,ph:{s,h:await hpin(s,S.pin)},out:[],t:Date.now()});
+  await f.fs.setDoc(f.fs.doc(f.db,'g',id),{own:f.uid,ph:S.pinH||{s,h:await hpin(s,S.pin)},out:[],t:Date.now()});
   S.grp={id,own:1};save();await grpPush();UI.dsp=null;render()}catch(e){m.textContent=navigator.onLine?'Não deu para criar agora. Tente de novo.':'Precisa de internet para criar a disputa.'}}
 async function grpKick(uid){try{const f=await fbGet();
  await f.fs.updateDoc(f.fs.doc(f.db,'g',S.grp.id),{out:f.fs.arrayUnion(uid)});await f.fs.deleteDoc(f.fs.doc(f.db,'g',S.grp.id,'m',uid));grpLoad()}catch(e){toastMsg('Não deu para tirar agora.')}}
