@@ -394,7 +394,10 @@ nav button.on{color:var(--pri)}
 .aprok{display:block;margin:6px 0 2px;padding:10px 12px;border-radius:12px;background:#e8f7ec;color:var(--ok);font-weight:700;font-size:14px}
 .hs.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.hs.kg button{min-height:48px;justify-content:center;padding:4px}
 .jhero{text-align:center;padding-top:18px}.jhero h1{margin:6px 0 4px}.jhero p{margin:0 auto;max-width:340px}
-.inst{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:2px 7px;border-radius:8px;background:#ffedd5;color:#9a3412}.inst.guitarra{background:#e7f0ff;color:#1c4f9c}.inst.teclado{background:#f3e8ff;color:#6b21a8}
+.rkpet{flex:none;display:block;width:44px;height:44px;object-fit:contain}
+.rkn b{display:flex;align-items:center;gap:6px;min-width:0;overflow:visible;white-space:normal}
+.rkn span.rnm{display:block;min-width:0;font-size:18px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkn .rme{flex:none;font-size:15px}
 .jdrum{margin:20px 0 0;font-size:14px;color:var(--muted);text-align:center}.jdrum{line-height:1.5}.jdrum a{color:var(--pri);font-weight:800;padding:12px 2px}
 /* praticar: grupos que abrem e fecham, um por vez */
 .acc{display:flex;flex-direction:column;gap:10px;margin-top:12px}
@@ -2083,6 +2086,8 @@ async function grpLoad(){if(!S.grp)return;UI.dsp=Object.assign(UI.dsp||{},{busy:
   UI.dsp={data:c}}catch(e){UI.dsp={data:dCache(),err:navigator.onLine?'Não deu para atualizar agora.':'Sem internet: mostrando o último placar.'}}
  if(UI.view==='disputa'||UI.view==='pais')render()}
 /* placar de um participante, já ajustado: semana velha conta zero, sequência parada conta zero */
+function rankMascot(inst){const kind=['bateria','teclado'].includes(inst)?inst:'guitarra',label={guitarra:'Guitarra',bateria:'Bateria',teclado:'Teclado'}[kind];
+ return `<img class="rkpet" src="icons/mascote-${kind}.svg" alt="${label}" title="${label}" width="44" height="44">`}
 function dRow(m){const wk=weekStart(new Date()),y=new Date();y.setDate(y.getDate()-1);const yd=dstr(y),ud=dstr(new Date(m.upd||0));
  const cur=m.wk===wk;return {name:m.name||'?',uid:m.uid,xpw:cur?m.xpw|0:0,minw:cur?m.minw|0:0,st:ud>=yd?m.st|0:0,xp:m.xp|0,lv:m.lv|0,today:ud===today()?m.mint|0:0,goal:m.goal||20,req:m.req|0,inst:['bateria','teclado'].includes(m.inst)?m.inst:'guitarra'}}
 const DSORT={xpw:['XP da semana','XP'],minw:['Minutos da semana','min'],st:['Dias seguidos','dias'],xp:['XP total','XP']};
@@ -2090,10 +2095,10 @@ function vDisputa(){const D=UI.dsp||(UI.dsp={data:dCache(),first:1}),c=(D.data&&
  if(D.first){D.first=0;setTimeout(grpLoad,0)}
  const rows=c?c.list.map(dRow).sort((a,b)=>b[k]-a[k]||(b.uid===c.me)-(a.uid===c.me)||a.name.localeCompare(b.name)):[];
  let pos=0;rows.forEach((r,i)=>{if(i===0||rows[i-1][k]!==r[k])pos=i+1;r.pos=pos});
- const zero=rows.length&&rows.every(r=>!r[k]),mix=rows.some(r=>r.inst!==rows[0].inst);
+ const zero=rows.length&&rows.every(r=>!r[k]);
  const wd=(new Date().getDay()+6)%7,left=7-wd;
  const list=rows.map(r=>{const me=c&&r.uid===c.me,lead=r.pos===1&&r[k]>0,pc=Math.min(100,Math.round(r.today/Math.max(1,r.goal)*100));
-  return `<li class="rk${me?' me':''}${lead?' lead':''}"><span class="rkp">${lead?svgI('crown'):r.pos}</span><div class="rkn"><b><span class="rnm">${esc(r.name)}</span>${me?'<small class="rme">(você)</small>':''}${mix?`<em class="inst ${r.inst}">${r.inst}</em>`:''}</b>
+  return `<li class="rk${me?' me':''}${lead?' lead':''}"><span class="rkp">${lead?svgI('crown'):r.pos}</span><div class="rkn"><b>${rankMascot(r.inst)}<span class="rnm">${esc(r.name)}</span>${me?'<small class="rme">(você)</small>':''}</b>
   <span>${svgI('bolt')}${r.xpw} XP · ${svgI('clock')}${r.minw} min · ${svgI('flame')}${r.st} ${r.st===1?'dia':'dias'} · nível ${r.lv}</span>
   ${S.grp.own&&!me&&r.req&&r.req===r.lv?(c.ap&&c.ap[r.uid]===r.req?`<span class="aprok">✓ Prova aprovada. O nível ${r.req+1} abre quando ${esc(r.name)} abrir o app.</span>`:`<button class="btn apr" data-act="gapr" data-arg="${r.uid}">${svgI('trophy')}Aprovar prova do nível ${r.req}</button>`):''}<span class="rkm"><i class="rkbar"><u class="${pc>=100?'full':''}" style="width:${pc}%"></u></i>hoje ${r.today}/${r.goal} min</span></div><span class="rkv">${r[k]}<small>${DSORT[k][1]}</small></span></li>`}).join('');
  const sub=zero?'Ninguém pontuou ainda. Faça uma lição e saia na frente!':k==='xpw'||k==='minw'?`Termina no domingo${left===1?': é hoje!':' (faltam '+left+' dias, contando hoje)'}. Na segunda zera.`:k==='st'?'Quem treina todo dia sobe aqui. Domingo não quebra a sequência.':'Tudo o que cada um já juntou.';

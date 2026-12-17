@@ -1,5 +1,9 @@
 # Banco de dados (opcional) — Firebase, plano gratuito
 
+## Identificação dos instrumentos na Disputa (17/12/2026)
+
+Os três apps reconhecem `guitarra`, `bateria` e `teclado` no campo `inst`. Cada participante aparece com o mascote do seu instrumento antes do nome, inclusive em grupos com um único instrumento. As imagens são versões estáticas dos desenhos originais dos apps, guardadas em `icons/mascote-*.svg` e incluídas no cache offline. Registros antigos sem `inst` continuam identificados como guitarra. Esta mudança não altera os documentos do Firebase, os grupos, as posições, os empates, o XP ou as aprovações.
+
 **Não é obrigatório.** Sem banco, o app guarda tudo no próprio celular (`localStorage`) e tem o código de backup na área dos pais. O banco serve para duas coisas:
 
 1. O progresso não se perder se o celular quebrar ou for trocado.

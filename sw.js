@@ -1,7 +1,7 @@
 /* Service worker: deixa o app funcionar offline.
    Ao mudar qualquer arquivo do app, aumente o número da versão abaixo. */
-const VERSION='teclado-v15';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
+const VERSION='teclado-v16';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/mascote-guitarra.svg', './icons/mascote-bateria.svg', './icons/mascote-teclado.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
