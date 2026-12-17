@@ -166,3 +166,24 @@ A prova final mostra quatro tarefas musicais, sem repetir a exigência do quiz/t
 Capturas 390×844: tests/out/design/ (parado, tocando, uma mão, aviso de dedos, pergunta com exemplo, acerto/erro, Praticar, metrônomo, mãos e conclusão). Autorrevisão pelos critérios de docs/design.md: rótulos legíveis, botões de toque, estados selecionados e ausência de sobreposição. Corrigida também a camada da comemoração, para o botão do fundo não interceptar o toque no modal.
 
 Validação: smoke_test, player_view, cascade_alignment e design_fixes passaram. A regressão avançada percorreu 11–20; após atualizar a expectativa para a nova comemoração, a aprovação e o Praticar foram reconferidos no nível 20. Cache: teclado-v12. Fontes musicais preservadas; nenhuma fonte nova da internet nesta parte.
+
+## Parte 2 — ordem vigente e migração (17/12/2026)
+
+As seções anteriores dos níveis 11–20 documentam a implementação na ordem antiga. A ordem vigente é esta; os IDs das lições e suas fontes continuam os mesmos:
+
+| Nível atual | Nível anterior | Conteúdo | Lições |
+| --- | --- | --- | --- |
+| 11 | 15 | Funções e tensões | funcAv, tensAv, modoAv |
+| 12 | 11 | Montagens de 5 notas | vg5, vc1, coresF |
+| 13 | 12 | II–V–I | iiSol, iiFa, iiLab |
+| 14 | 13 | Blues: cores dominantes | blDb, vozDom, domEstudo |
+| 15 | 14 | Preparação técnica | preArp, invSuper, rotinaTec |
+| 16–20 | 16–20 | Dominantes, blocos, rearmonização, improviso e show | IDs preservados |
+
+Cada aula avançada tem um cartão adicional com teclado e som, seguido de uma pergunta que pede aplicar a leitura do desenho (escolher a nota mais grave acesa). Os exemplos continuam usando somente as notas auditadas. Acordes de 5 notas substitui o título em inglês; termos de montagem e ligação de vozes foram explicados em português. `sextaDim` mostra C6 e Dº com bolinhas neutras; a pauta não determina as mãos. `formaImp` identifica os chips como a frase do exemplo, preservando suas durações de três tempos.
+
+O progresso continua em `trilha-teclado-v1`, com campos adicionais e migração `curriculum: 2`. A migração remapeia aprovações, níveis abertos, quizzes, datas, registros e prêmios por conteúdo. Lições continuam pelos mesmos IDs; XP, minutos, ofensiva, treinos e preferências não são recalculados. A posição atual é o primeiro conteúdo ainda não aprovado; conteúdos já abertos continuam acessíveis mesmo quando estão mais adiante na nova ordem. Ao passar, o app pula os conteúdos cuja aprovação já foi preservada.
+
+`curriculumArchive` conserva os campos antigos de nível e o pedido remoto anterior. Pedidos de aprovação com a numeração antiga precisam ser reenviados na tela de prova; não são aplicados silenciosamente a outro conteúdo. O histórico dos dias/treinos fica em `levelHistory`, para a mudança de ordem não apagar créditos. A migração é aplicada também na restauração de backup e na leitura de progresso remoto; executá-la novamente não move os dados outra vez.
+
+Conferência: dez estados antigos (níveis 1, 10–16, 20 e 21), recarga idempotente e aplicação em todas as aulas avançadas. As 28 montagens anteriores foram comparadas com a versão da Parte 1 e são idênticas. Capturas em 390×844 em `tests/out/didatica/`. Nenhuma fonte musical nova da internet nesta parte. Cache: teclado-v13.

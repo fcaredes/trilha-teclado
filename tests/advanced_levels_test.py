@@ -32,7 +32,7 @@ async def main(first,last):
     }""")
     assert meta['question'] and meta['sum']>=3 and meta['sound'] and meta['pass'] and not meta['bad'],(id,meta)
     if id=='formaImp':
-     assert await pg.evaluate("(()=>{const c=T.UI.les.steps[0].cards.filter(c=>c.rhythm);return c.length===2 && c.every(x=>x.rhythm.join(',')==='0.5,0.5,0.5,1.5')})()")
+     assert await pg.evaluate("(()=>{const c=T.UI.les.steps[0].cards.filter(c=>c.rhythm);return c.length>=2 && c.every(x=>x.rhythm.join(',')==='0.5,0.5,0.5,1.5')})()")
      await pg.evaluate("()=>{const L=T.UI.les;L.ci=L.steps[0].cards.findIndex(c=>c.rhythm);T.A.aplay();L.ci=0}")
     await pg.screenshot(path=str(out/f'nivel-{lv}-{id}-aula.png'))
     await pg.evaluate("()=>{const L=T.UI.les;L.ci=L.steps[0].cards.findIndex(c=>c.q);render()}")
