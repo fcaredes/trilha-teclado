@@ -73,11 +73,12 @@ async def main(first,last):
    await pg.evaluate("()=>{T.S.block=20;passLevel()}")
    await pg.wait_for_timeout(300)
    assert await pg.evaluate('T.S.block===21')
-   await pg.click('#modal [data-act=close]')
+   await pg.click('#modal [data-act=finishprac]')
    await pg.wait_for_timeout(300)
+   assert await pg.locator('h1').inner_text()=='Praticar'
    await pg.evaluate("T.A.go('prova')")
    await pg.wait_for_timeout(300)
-   assert await pg.locator('text=Trilha completa!').count()==1
+   assert await pg.get_by_role('heading',name='Fim da trilha').count()==1
    await pg.screenshot(path=str(out/'nivel-20-concluido.png'))
    await pg.evaluate("()=>{T.A.go('prac');T.A.popen('aco');T.A.pitem('showV')}")
    assert await pg.locator('.prac .hs .on').evaluate("e=>{const r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return r.left>=p.left-1 && r.right<=p.right+1}")

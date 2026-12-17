@@ -153,3 +153,16 @@ O show final reúne os estudos citados e a criação livre. A concatenação das
 **Pendências gerais que não impedem usar os conteúdos publicados:** groove/neo soul com levada transcrita, II–V–I menor e formações A/B completas, walking bass/shuffle/riffs de blues, Hanon 1/2, arpejos prescritos, diminutos de passagem, quartais/drop 2 com alturas e os licks de 10/12/16 notas. São lacunas dos resumos disponíveis, não exercícios inventados. Os níveis 11–20 estão disponíveis com o recorte documentado em cada bloco.
 
 Na explicação de substituição por relativo, o desenho e o som exemplificam VC2 (Cmaj7(9)/Em7(11)), explicitamente documentado nas pp.11–13 de Fundamentos dos Acordes do Jazz. No cartão de SubV, o C7(9) desenhado é identificado como a dominante de referência de Fá; a cifra F♯7 é a preparação alternativa da grade, sem atribuir a ela o desenho do C7.
+
+
+## Parte 1 — leitura e execução no celular (17/12/2026)
+
+A pauta permanece visível antes de tocar, identifica Mão direita/Mão esquerda antes da barra inicial e omite a mão sem notas. Há 24 px entre barra e primeiro ataque; a janela temporal mostra o acorde seguinte. Acidentes são desenhados depois da faixa dourada. Esses ajustes não alteram notas, oitavas, nomes, duração ou dedilhado.
+
+O player mantém as bolinhas da esquerda em #1c7ed6 e da direita em #ea580c durante os ataques. Os nomes das teclas preservam no mínimo 13 px reais, inclusive após recriar o teclado numa troca. Resumos da Parte 0 não trouxeram dedos novos para as montagens de Samuel; a primeira tela avisa que o material não os marca.
+
+A prova final mostra quatro tarefas musicais, sem repetir a exigência do quiz/treinos. A conclusão tem mascote, troféu, confete breve e botão Tocar no Praticar. O tom da chegada é apresentado como Fá (F).
+
+Capturas 390×844: tests/out/design/ (parado, tocando, uma mão, aviso de dedos, pergunta com exemplo, acerto/erro, Praticar, metrônomo, mãos e conclusão). Autorrevisão pelos critérios de docs/design.md: rótulos legíveis, botões de toque, estados selecionados e ausência de sobreposição. Corrigida também a camada da comemoração, para o botão do fundo não interceptar o toque no modal.
+
+Validação: smoke_test, player_view, cascade_alignment e design_fixes passaram. A regressão avançada percorreu 11–20; após atualizar a expectativa para a nova comemoração, a aprovação e o Praticar foram reconferidos no nível 20. Cache: teclado-v12. Fontes musicais preservadas; nenhuma fonte nova da internet nesta parte.
