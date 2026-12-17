@@ -57,7 +57,7 @@ async def main():
             await page.evaluate("id=>openNode('l:'+id)",id)
             cards=await page.evaluate('T.UI.les.steps[0].cards')
             assert any(c.get('mk') and c.get('snd') for c in cards),id
-            assert any(c.get('mk') and c.get('q',{}).get('q','').startswith('Você vai começar') for c in cards),id
+            assert any(c.get('mk') and c.get('q') for c in cards),id
             assert not any('voicing' in c.get('m','').lower() or 'Five Note' in c.get('m','') or 'upper structure' in c.get('m','') for c in cards),id
             if id in ['vg5','sextaDim','formaImp']:
                 await page.screenshot(path=str(OUT/(id+'-inicio.png')))

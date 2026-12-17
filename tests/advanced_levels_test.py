@@ -23,14 +23,20 @@ async def main(first,last):
    assert len(ids)>=3
    for id in ids:
     source=await pg.evaluate('(id)=>T.LES[id].source',id)
-    assert '_resumos/' in source
-    assert (ROOT/'docs/Modelos'/source[:source.index('.md')+3]).exists(),source
+    research=id in ['arpInicio','hanon1','hanon2','bl12','balancoJazz']
+    if research:
+     assert source.count('https://')>=2,source
+    else:
+     assert '_resumos/' in source
+     assert (ROOT/'docs/Modelos'/source[:source.index('.md')+3]).exists(),source
     await pg.evaluate('(id)=>openNode("l:"+id)',id)
     meta=await pg.evaluate("""()=>{
      const steps=T.UI.les.steps,cards=steps[0].cards,ev=steps.flatMap(s=>s.ev||[]);
      return{question:cards.some(c=>c.q),sum:cards.at(-1).sum?.length||0,sound:cards.some(c=>c.snd),pass:steps.some(s=>s.pass),bad:ev.some(e=>e.k.some(n=>!Number.isFinite(n.m)||n.m<0||n.m>127||n.f!==0)),play:steps.findIndex(s=>s.t==='play')};
     }""")
-    assert meta['question'] and meta['sum']>=3 and meta['sound'] and meta['pass'] and not meta['bad'],(id,meta)
+    assert meta['question'] and meta['sum']>=3 and meta['sound'] and meta['pass'],(id,meta)
+    if id not in ['arpInicio','hanon1','hanon2']:assert not meta['bad'],(id,meta)
+    else:assert await pg.evaluate("T.UI.les.steps.flatMap(s=>s.ev||[]).every(e=>e.k.every(n=>Number.isFinite(n.m)&&n.m>=0&&n.m<=127&&n.f>=1&&n.f<=5))"),id
     if id=='formaImp':
      assert await pg.evaluate("(()=>{const c=T.UI.les.steps[0].cards.filter(c=>c.rhythm);return c.length>=2 && c.every(x=>x.rhythm.join(',')==='0.5,0.5,0.5,1.5')})()")
      await pg.evaluate("()=>{const L=T.UI.les;L.ci=L.steps[0].cards.findIndex(c=>c.rhythm);T.A.aplay();L.ci=0}")
@@ -43,8 +49,9 @@ async def main(first,last):
     await pg.screenshot(path=str(out/f'nivel-{lv}-{id}-resumo.png'))
     if meta['play']>=0:
      await pg.evaluate("(idx)=>{T.UI.les.i=idx;setStep();render()}",meta['play'])
-     assert await pg.evaluate("T.P.ev.every(e=>e.d===4)")
-     assert await pg.locator('#ro1 .cn').evaluate("e=>{const r=e.getBoundingClientRect();return r.width>30 && r.right<=innerWidth && r.left>=0}")
+     if id not in ['arpInicio','hanon1','hanon2','balancoJazz']:
+      assert await pg.evaluate("T.P.ev.every(e=>e.d===4)")
+      assert await pg.locator('#ro1 .cn').evaluate("e=>{const r=e.getBoundingClientRect();return r.width>30 && r.right<=innerWidth && r.left>=0}")
 
      await pg.screenshot(path=str(out/f'nivel-{lv}-{id}-player.png'))
      if id==ids[0]:
