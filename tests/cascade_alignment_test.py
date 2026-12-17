@@ -13,7 +13,7 @@ async def main():
   await pg.evaluate("()=>{T.S.pin='1234';T.S.block=10;T.S.view='fall'}")
   for width,height in [(390,844),(844,390),(320,740)]:
    await pg.set_viewport_size({'width':width,'height':height})
-   for id in ['cinco','escC','set7M','baixo','arp']:
+   for id in ['cinco','escC','set7M','baixo','ac2']:
     await pg.evaluate("(id)=>{openNode('l:'+id);let g=0;while(T.UI.les.steps[T.UI.les.i].t!=='play'&&g++<40)nextStep()}",id)
     await pg.evaluate("document.querySelector('.les').classList.add('going');fallStill()")
     result=await pg.evaluate("""()=>{

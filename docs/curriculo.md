@@ -187,3 +187,40 @@ O progresso continua em `trilha-teclado-v1`, com campos adicionais e migração 
 `curriculumArchive` conserva os campos antigos de nível e o pedido remoto anterior. Pedidos de aprovação com a numeração antiga precisam ser reenviados na tela de prova; não são aplicados silenciosamente a outro conteúdo. O histórico dos dias/treinos fica em `levelHistory`, para a mudança de ordem não apagar créditos. A migração é aplicada também na restauração de backup e na leitura de progresso remoto; executá-la novamente não move os dados outra vez.
 
 Conferência: dez estados antigos (níveis 1, 10–16, 20 e 21), recarga idempotente e aplicação em todas as aulas avançadas. As 28 montagens anteriores foram comparadas com a versão da Parte 1 e são idênticas. Capturas em 390×844 em `tests/out/didatica/`. Nenhuma fonte musical nova da internet nesta parte. Cache: teclado-v13.
+
+## Parte 3 — aplicação dos materiais dos cursos (17/12/2026)
+
+Esta seção atualiza as pendências e a ordem anteriores. Os 97 resumos do Tecladista em Foco e os 79 da VideoAula 96 foram conferidos por arquivo; o relatório está em `auditoria-materiais.md`. A imagem de Blues contém um contato de WhatsApp, sem grade musical. A pasta Progressão documenta a formação A em Lá maior; não contém II–V–I menor nem a formação B completa. Esses conteúdos continuam fora do app. As inversões legíveis foram aproveitadas na conferência dos níveis iniciais.
+
+### Lições acrescentadas
+
+Todas têm cartões com teclado e som, exemplo resolvido, pergunta de aplicação e resumo; execução com desafio, perguntas no banco de quiz do nível, Treino do dia e tarefa na prova. O nível 12 passa a se chamar **Neo soul: montagens e bases**, depois de Funções e tensões e antes de II–V–I. Os IDs e o progresso anterior são preservados.
+
+| Nível / lição | Harmonia e montagens usadas | Fonte local exata |
+| --- | --- | --- |
+| 12 / neoA | Am7 → Dsus; desenhos Am7(11) → Dsus9 | Samuel Murad, `_resumos/05 Neo Soul na Prática/Aula 09 base 8 - Am7 Dsus Cm7 C7M.mp3.md`; Fundamentos dos Acordes do Jazz p.17 ex.5.1; Harmonia Moderna e Poliacordes p.8 |
+| 12 / neoB | Cm7 → C7M; desenhos Cm7(11) → C7M(9) | Mesmo nome de base; Fundamentos dos Acordes do Jazz p.8, formação 2 de Gm11, e pp.11–13, VC2 |
+| 12 / neoBase | Am7 → Dsus → Cm7 → C7M, na ordem literal do nome da base | Mesmas fontes das duas lições anteriores |
+| 13 / louvorVA | Recorte Dsus4 → Bsus4 | VideoAula 96, `_resumos/05 (Bônus) Tudo Que Eu Sou - (Eli Soares)/08 Arranjo - Tudo que eu sou.pdf.md` p.2 c.30; na mesma pasta, `08 Lista de acordes/REFRAO 1/Dsus4.jpg.md` e `Bsus4.jpg.md` |
+| 18 / preparaHG | C7 prepara Fmaj7 dentro de Dó; execução C7(9) → F7M(9) | Harmonia de Gigante, `_resumos/01 Modulo 1 - Fundamentos Básicos/03 Harmonia Funcional.pdf.md` p.1; Samuel Murad, Fundamentos dos Acordes do Jazz p.17, montagens do estudo em Fá |
+
+Os nomes completos dos PDFs de Samuel, abaixo de `_resumos`, são `06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md` e `02 Harmonia Moderna e Poliacordes/Apostila - Harmonia Moderna e Poliacordes.pdf.md`.
+
+**Transposições e cores do neo soul:** Dsus9 é o Csus9 posição 1 de Harmonia Moderna p.8, transposto dois semitons acima: ME Ré3 Lá3; MD Dó4 Mi4 Sol4. Cm7(11) é a formação 2 de Gm11, Fundamentos p.8, transposta cinco semitons acima: ME Sol3 Dó4; MD Fá4 Si♭4 Mi♭5. Am7(11) conserva ME Lá3 Ré4 / MD Sol4 Dó5 Mi5 do ex.5.1 p.17. C7M(9) conserva ME Si3 Mi4 / MD Lá4 Ré5 Sol5 de VC2 pp.11–13. As 9as/11as são as cores dos desenhos documentados; não são uma transcrição das notas ou do ritmo do MP3. A aula distingue a cifra do nome da base da montagem enriquecida usada no estudo. Não há acorde alt gerado automaticamente.
+
+Nesta parte, o neo soul usa a alternativa expressamente autorizada: um acorde por compasso de quatro tempos, ataque das mãos juntas no 1. O recorte de louvor também declara duração simplificada para estudar a troca; não se apresenta como execução integral da levada original. As cifras Dsus4/Bsus4 são mantidas como na fonte, inclusive suas notas adicionais. Nenhuma letra ou gravação foi incorporada.
+
+### Auditoria dos níveis 1–10
+
+- Os desenhos do Tecladista em Foco não atribuem mãos por cor nem mostram dedos dos acordes. Foram retirados os números automáticos dos acordes, inclusive nas aulas e nas inversões. Nas pentatônicas e escala blues também não há dedilhado prescrito. Dedos das escalas com fonte própria permanecem. Intervalos e fórmulas numéricas continuam identificados como intervalos, não dedos.
+- Add9 em Sol/Fá, sus4, G7 e F7M agora respeitam os registros legíveis dos respectivos diagramas de Teoria Básica/Inversões do TEF: Sol4–Lá4–Si4–Ré5; Fá4–Sol4–Lá4–Dó5; Dó4–Fá4–Sol4 / Sol4–Dó5–Ré5; Sol4–Si4–Ré5–Fá5; Fá4–Lá4–Dó5–Mi5. As notas e oitavas das 28 montagens avançadas anteriores permanecem intactas.
+- Campo menor: prática, revisão e explicação usam E7 em Lá menor, conforme Samuel Murad, `01 Harmonia Básica/Apostila - Harmonia Básica.pdf.md` p.20, tabela 8.1. O campo menor natural do TEF contém Vm; é outra variante, não justificativa para misturar Em e E7 na mesma explicação.
+- Acompanhamentos ac1–ac5: Samuel Murad, Harmonia Básica p.15 (estágios de acompanhamento), p.16 (séries) e p.19 (graus). ac1: I–IV–V, mãos juntas no 1 sustentando quatro tempos. ac2: mesma série, esquerda sustenta, direita marca os quatro tempos. ac3: série 1.7 I–VIm–IIIm–IV–V–I com inversões já estudadas. ac4: série 1.3 I–IV–IIm–V, esquerda sustenta e direita marca. ac5: recorte IIIm–IV–V da série 1.6, mãos juntas no 1. As posições básicas são aplicações das fórmulas do curso; não são apresentadas como transcrição de um vídeo. Os antigos padrões de colcheias e baixo caminhante, sem transcrição, foram retirados.
+- O baixo sustentado tem um único ataque de quatro tempos, mesmo quando a direita repete semínimas. Áudio, pauta e cascata respeitam durações independentes por mão.
+- Os IDs `apoj` e `arp` foram conservados, mas seus antigos padrões sem fonte deram lugar a leitura e preparação: estudo com clareza (Harmonia Básica pp.2 e 22) e reconhecimento dos sons do arpejo (p.23), com tríade de Fá documentada em Fundamentos p.5. Não se ensina um ornamento nem se inventa uma sequência técnica.
+
+### Pendências após os cursos
+
+Continuam sem execução documentada: II–V–I menor e formação B do TEF, acordes alt das bases, quartais/drop 2 com oitavas, diminutos de passagem e licks prescritos. Os diagramas do bônus sem oitavas/mãos não viraram exercícios. Blues de 12 compassos, levadas de neo soul/groove, arpejo inicial e Hanon 1/2 seguem para a pesquisa da Parte 4, exigindo duas fontes concordantes.
+
+Capturas 390×844 em `tests/out/cursos/`, revistas conforme `docs/design.md`: aula, player parado, teclado e pauta de cada lição nova; baixo sustentado conferido no áudio e na pauta. Cache: teclado-v14. Nenhuma fonte nova da internet aplicada nesta parte.

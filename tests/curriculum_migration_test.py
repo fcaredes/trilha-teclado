@@ -51,7 +51,7 @@ async def main():
         await page.goto(URL)
         await page.evaluate("()=>{T.S.pin='1234';T.S.block=20}")
         titles=await page.evaluate('T.BLOCKS.map(b=>b.t)')
-        assert titles[10]=='Harmonia funcional' and '5 notas' in titles[11] and titles[12]=='II–V–I'
+        assert titles[10]=='Harmonia funcional' and ('5 notas' in titles[11] or 'Neo soul' in titles[11]) and titles[12]=='II–V–I'
         ids=await page.evaluate('T.BLOCKS.slice(10).flatMap(b=>b.l)')
         for id in ids:
             await page.evaluate("id=>openNode('l:'+id)",id)

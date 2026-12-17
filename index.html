@@ -819,7 +819,7 @@ const M={ctx:null,on:false,bpm:60,sub:1,step:0,next:0,t:null,cb:null,tone:null,m
   else this.t=setInterval(()=>{this.cb&&this.cb(this.step++)},60000/this.bpm/this.sub);
   sndTip();wake(true)},
  tick(){const c=this.ctx;while(this.next<c.currentTime+.12){const s=this.step;if(this.band)this.band(s,this.next);else if(this.metro)metSound(c,this.next,S.met.accent?this.mt.acc[Math.floor(s/this.sub)%this.mt.n]:0,s%this.sub!==0);else if(s%this.sub===0)this.click(this.next,this.mt.acc[(s/this.sub)%this.mt.n]);
-  const f=this.tone&&this.tone(s);if(f&&f.ms)pnoAll(c,this.next,f.ms,f.len,.45);
+  const f=this.tone&&this.tone(s);if(f&&f.ms)pnoAll(c,this.next,f.ms,f.len,.45);if(f&&f.notes)f.notes.forEach(n=>pno(c,this.next,n.m,n.len,.45));
   setTimeout(()=>{if(this.on&&this.cb)this.cb(s)},Math.max(0,(this.next-c.currentTime)*1000));this.next+=60/this.bpm/this.sub;this.step++}},
  /* clique de metrônomo: bipe curto e agudo (onda quadrada filtrada) com um "toc" de corpo; passa pelo bus, que deixa alto sem estourar */
  click(t,acc){acc=acc===true?2:acc||0;const c=this.ctx,o=bus(c),f=[1650,2000,2500][acc],v=[.55,.75,1][acc];
@@ -995,9 +995,9 @@ const bassOf=n=>{const c=chParse(n);return 48+(c.b!=null?c.b:c.r)};
 function exT(notes,fings,h,labs){const N=notes.trim().split(/\s+/),F=(fings||'').trim().split(/\s+/),L=labs?labs.split('|'):null;return N.map((tk,i)=>{const[a,d]=tk.split(':');
  if(a==='.')return{k:[],d:+d||1};const fs=(F[i]||'').split('+');return{k:a.split('+').map((x,j)=>{const fx=fs[j]||'';return{m:midi(x),f:+fx.replace(/\D/g,'')||0,h:/e/.test(fx)?'e':/d/.test(fx)?'d':h||'d'}}),d:+d||1,lab:L?L[i]:null}})}
 /* acorde em evento: mão direita na inversão pedida, baixo opcional na esquerda */
-function chEv(n,o={}){const inv=o.inv||0,ms=o.ms||rh(n,inv,o.lo),NN=chNames(n),k=ms.map((m,j)=>({m,f:(o.f||rhF(ms,inv))[j],h:'d',nm:(NN[pcm(m)]||{}).p}));
- if(o.lh)(o.lh===2?[bassOf(n)-12,bassOf(n)]:[bassOf(n)]).forEach((m,j,a)=>k.push({m,f:a.length===2?[5,1][j]:5,h:'e',nm:(NN[pcm(m)]||{}).p}));
- if(o.lhv)o.lhv.forEach((m,j)=>k.push({m,f:lhF(o.lhv,0)[j],h:'e',nm:(NN[pcm(m)]||{}).p}));return{k,d:o.d||4,lab:n,ch:n}}
+function chEv(n,o={}){const inv=o.inv||0,ms=o.ms||rh(n,inv,o.lo),NN=chNames(n),k=ms.map((m,j)=>({m,f:0,h:'d',nm:(NN[pcm(m)]||{}).p}));
+ if(o.lh)(o.lh===2?[bassOf(n)-12,bassOf(n)]:[bassOf(n)]).forEach((m,j,a)=>k.push({m,f:0,h:'e',nm:(NN[pcm(m)]||{}).p}));
+ if(o.lhv)o.lhv.forEach((m,j)=>k.push({m,f:0,h:'e',nm:(NN[pcm(m)]||{}).p}));return{k,d:o.d||4,lab:n,ch:n}}
 
 /* desenho do teclado (SVG): de lo a hi (MIDI). mk = {midi:{f, h, cls}}; as teclas marcadas ganham bolinha (laranja = direita,
    azul = esquerda) com o número do dedo; os nomes das notas marcadas ficam embaixo (brancas) e em cima (pretas). */
@@ -1064,10 +1064,10 @@ function fallDraw(now){const cv=FALL.cv;if(!cv||!cv.isConnected)return;if(visual
  const lap0=Math.max(0,Math.floor(((now-t0)/sd-CI)/L)-1),fade=P.fade&&((now-t0)/sd-CI)>=L?.32:1;
  const pills=[];
  for(let lap=lap0;lap<lap0+3;lap++){if(P.laps!==Infinity&&lap>=P.laps)break;
-  P.ev.forEach((e,i)=>{if(!e.k.length)return;const ts=t0+(CI+lap*L+P.pos[i])*sd,te=ts+(e.d||1)*sd*.9;if(ts-now>win||te<now)return;
+  P.ev.forEach((e,i)=>{if(!e.k.length)return;const ts=t0+(CI+lap*L+P.pos[i])*sd,te=ts+Math.max(e.d||1,...e.k.map(n=>n.hold||0))*sd*.9;if(ts-now>win||te<now)return;
    const yb=Math.min(H,H-(ts-now)*pps),yt=H-(te-now)*pps;if(yb<0)return;
    if(e.ch&&P.kind==='chord'&&ts>now&&(i===0||P.ev[i-1].ch!==e.ch))pills.push({e,yb});
-   e.k.forEach(n=>{const bk=isB(n.m),key=fallKey(n.m);if(!key)return;const inset=Math.min(3*d,key.w*.12),x=key.x+inset,w=key.w-2*inset,y=Math.max(0,yt),h=yb-y;if(h<=1)return;
+   e.k.forEach(n=>{if(n.carry)return;const bk=isB(n.m),key=fallKey(n.m);if(!key)return;const inset=Math.min(3*d,key.w*.12),x=key.x+inset,w=key.w-2*inset,y=Math.max(0,H-(ts+(n.hold||e.d||1)*sd-now)*pps),h=yb-y;if(h<=1)return;
     const on=ts<=now;g.globalAlpha=fade*(on?1:.75);g.fillStyle=n.h==='e'?(bk?'#1660b0':'#1c7ed6'):(bk?'#c2410c':'#ea580c');
     const r=Math.min(7*d,w/2,h/2);g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill();
     if(on){g.strokeStyle='#ffc928';g.lineWidth=4*d;g.strokeRect(x+2*d,y+2*d,w-4*d,h-4*d)}
@@ -1102,10 +1102,14 @@ function scoreValue(beats){
  return{open:base>=2,stem:base<4,flags:base<.49?2:base<.99?1:0,dot:dotted,whole:base>=4};
 }
 function scoreSegments(){
- const out=[];P.ev.forEach((e,i)=>{let at=P.pos[i]/P.sub,left=(e.d||1)/P.sub;
- while(left>.001){const barLeft=4-(at%4),limit=Math.min(left,barLeft),len=[4,3,2,1.5,1,.75,.5,.375,.25,.125].find(x=>x<=limit+.001)||limit;
- out.push({e,at,len,tie:left-len>.001});at+=len;left-=len}});
- return out;
+ const out=[];P.ev.forEach((e,i)=>{
+  const groups=new Map();e.k.filter(n=>!n.carry).forEach(n=>{const d=n.hold||e.d||1;if(!groups.has(d))groups.set(d,[]);groups.get(d).push(n)});
+  if(!e.k.length)groups.set(e.d||1,[]);
+  groups.forEach((notes,duration)=>{let at=P.pos[i]/P.sub,left=duration/P.sub;
+   while(left>.001){const barLeft=4-(at%4),limit=Math.min(left,barLeft),len=[4,3,2,1.5,1,.75,.5,.375,.25,.125].find(x=>x<=limit+.001)||limit;
+    out.push({e:Object.assign({},e,{k:notes}),at,len,tie:left-len>.001});at+=len;left-=len}
+  });
+ });return out.sort((a,b)=>a.at-b.at);
 }
 
 /* Acidentes valem por compasso e por pauta. O bequadro cancela uma alteração anterior. */
@@ -1199,7 +1203,7 @@ function roHTML(i,pre){const e=P.ev[i];if(!e)return '';
  return `${pre?`<small>${pre}</small>`:''}${l.length?`<b class="le">${l.map(nm).join(' ')}</b>${fg(l)}`:''}${l.length&&r.length?' <i class="pls">+</i> ':''}${r.length?`<b>${r.map(nm).join(' ')}</b>${fg(r)}`:''}`}
 /* eventos seguidos do mesmo acorde (acompanhamento: baixo e acorde em várias batidas) */
 function chBlk(i){const g=P.ev[i].g;if(g==null)return[i];let a=i,b=i;while(a>0&&P.ev[a-1].g===g)a--;while(b<P.ev.length-1&&P.ev[b+1].g===g)b++;const o=[];for(let k=a;k<=b;k++)o.push(k);return o}
-function nextCh(i){const L=P.ev.length;for(let k=1;k<=L;k++){const x=P.ev[(i+k)%L];if(x.ch&&x.ch!==P.ev[i].ch)return{e:x,k}}return null}
+function nextCh(i){if(i<0)i=P.cur;if(!P.ev[i])return null;const L=P.ev.length;for(let k=1;k<=L;k++){const x=P.ev[(i+k)%L];if(x.ch&&x.ch!==P.ev[i].ch)return{e:x,k}}return null}
 function kbHTML(mk){return kbSVG(P.rg[0],P.rg[1],mk,{fl:P.fl,gap:P.rg.gap})}
 function legHTML(){const hs=new Set(P.ev.flatMap(e=>e.k.map(n=>n.h))),fg=P.ev.some(e=>e.k.some(n=>n.f));
  return `${fg?'Número = dedo (1 = polegar). ':''}${hs.has('e')?'<span class="khand"><span class="lg d"></span>mão direita</span> <span class="khand"><span class="lg e"></span>mão esquerda</span>':''}`}
@@ -1207,7 +1211,7 @@ function playerHTML(){const first=P.ev.findIndex(e=>e.k.length);const mk=isCh()?
  return `<div class="pl"><div class="ci" id="ci"></div>${isCh()?`<div class="chh" id="ro1">${roHTML(first,'')}</div>`:`<div class="ro"><div class="ro1" id="ro1">${P.demo?'<small>Olhe e escute</small>':roHTML(first,'primeira')}</div></div>`}
  <div class="ro2" id="ro2">${P.laps===Infinity?'':'Volta 1 de '+P.laps}</div>
  ${viewPickHTML()}${fallHTML()}<div class="kbw" id="kbw">${kbHTML(mk)}</div><div class="beats" id="beats"><i></i><i></i><i></i><i></i></div><p class="muted kleg">${legHTML()}</p></div>`}
-function playerStart(){const tone=P.demo?s=>{const j=s-4*P.sub;if(j<0||j>=P.tl.length*P.laps)return 0;const i=P.tl[j%P.tl.length];if(i<0)return 0;const e=P.ev[i];return e.k.length?{ms:e.k.map(n=>n.m),len:(e.d||1)*60/P.bpm/P.sub*.95}:0}:null;
+function playerStart(){const tone=P.demo?s=>{const j=s-4*P.sub;if(j<0||j>=P.tl.length*P.laps)return 0;const i=P.tl[j%P.tl.length];if(i<0)return 0;const e=P.ev[i];return e.k.length?{notes:e.k.filter(n=>!n.carry).map(n=>({m:n.m,len:(n.hold||e.d||1)*60/P.bpm/P.sub*.95}))}:0}:null;
  M.start({bpm:P.bpm,sub:P.sub,cb:playerStep,tone});const w=$('kbw');if(w)w.classList.add('run');fitKeyboardLabels();fallStart()}
 function exName(){if(UI.les&&!UI.les.done){const st=UI.les.steps[UI.les.i];if(st&&st.ex)return st.ex;return UI.les.title}return UI.pname||''}
 function ciShow(ci,k){if(!ci)return;const first=!ci.classList.contains('on')||!ci.querySelector('.cnm');
@@ -1397,10 +1401,10 @@ const SC={
  A:{n:'Lá maior',up:'A3 B3 C#4 D4 E4 F#4 G#4 A4',rf:'1 2 3 1 2 3 4 5',lf:'5 4 3 2 1 3 2 1'},
  Am:{n:'Lá menor natural',up:'A3 B3 C4 D4 E4 F4 G4 A4',rf:'1 2 3 1 2 3 4 5',lf:'5 4 3 2 1 3 2 1'},
  Em:{n:'Mi menor natural',up:'E4 F#4 G4 A4 B4 C5 D5 E5',rf:'1 2 3 1 2 3 4 5',lf:'5 4 3 2 1 3 2 1'},
- /* pentatônicas e blues: dedilhado das figuras da aula "Pentatônica menor" (Tecladista em Foco) */
- pM:{n:'Pentatônica de Dó maior',up:'C4 D4 E4 G4 A4 C5',rf:'1 2 3 1 2 3',lf:'5 4 3 2 1 3'},
- pm:{n:'Pentatônica de Lá menor',up:'A3 C4 D4 E4 G4 A4',rf:'1 2 3 4 1 2',lf:'5 4 3 2 1 3'},
- bl:{n:'Escala blues de Lá',up:'A3 C4 D4 D#4 E4 G4 A4',rf:'1 2 3 4 1 2 3',lf:'5 4 3 2 1 3 2'}};
+ /* Pentatônicas e blues: a fonte não determina os dedos por mão. */
+ pM:{n:'Pentatônica de Dó maior',up:'C4 D4 E4 G4 A4 C5',rf:'',lf:''},
+ pm:{n:'Pentatônica de Lá menor',up:'A3 C4 D4 E4 G4 A4',rf:'',lf:''},
+ bl:{n:'Escala blues de Lá',up:'A3 C4 D4 D#4 E4 G4 A4',rf:'',lf:''}};
 const down=s=>s.split(' ').reverse().slice(1).join(' ');
 const oct=(s,k)=>s.split(' ').map(x=>{const m=x.match(/^([A-G][#b]?)(-?\d)$/);return m[1]+(+m[2]+k)}).join(' ');
 /* escala sobe e desce numa mão */
@@ -1409,7 +1413,7 @@ function scEv(id,h){const X=SC[id],up=h==='e'?oct(X.up,-1):X.up,f=h==='e'?X.lf:X
 function scEv2(id){const X=SC[id],U=X.up.split(' '),fr=X.rf.split(' '),fl=X.lf.split(' '),a=[...U,...U.slice(0,-1).reverse()],i=[...U.keys(),...[...U.keys()].slice(0,-1).reverse()];
  return exT(a.map(n=>oct(n,-1)+'+'+n).join(' '),i.map(k=>fl[k]+'e+'+fr[k]).join(' '))}
 const scLesson=(id,both)=>({n:/^(Escala|Pentatônica)/.test(SC[id].n)?SC[id].n:'Escala de '+SC[id].n,s:SC[id].n,ic:'scale',cat:'esc',fl:SC[id].fl,
- b:()=>exLesson({lead:'Sobe e desce uma oitava. Olhe os números: o polegar (1) passa por baixo da mão para continuar.',parts:[
+ b:()=>exLesson({lead:SC[id].rf?'Sobe e desce uma oitava. Olhe os números: o polegar (1) passa por baixo da mão para continuar.':'Suba e desça uma oitava. A fonte não marca os dedos: use os que ficarem confortáveis.',parts:[
   {n:SC[id].n+' · mão direita',ev:scEv(id,'d'),fl:SC[id].fl},{n:SC[id].n+' · mão esquerda',ev:scEv(id,'e'),fl:SC[id].fl},...(both?[{n:SC[id].n+' · duas mãos',ev:scEv2(id),fl:SC[id].fl}]:[])]}),
  tr:()=>stp('play','Escala do dia',SC[id].n+(both?' com as duas mãos.':' na mão direita.'),both?scEv2(id):scEv(id,'d'),{bpm:70,laps:2,fl:SC[id].fl})});
 /* sequência de acordes */
@@ -1420,10 +1424,15 @@ const chL=(n,s,X,o={})=>Object.assign({n,s,ic:'chord',cat:'aco',b:()=>chLesson(O
    pat: 8 letras; B = baixo, O = baixo em oitava, A = acorde, T = baixo e acorde juntos, F = quinta do baixo, . = segura.
    Padrões de acompanhamento de mão esquerda e direita para iniciante (Tecladista em Foco, "Acompanhamento no piano 1 a 5", aulas em vídeo;
    desenhos escritos conferidos em Hal Leonard "Piano Accompaniment" e no artigo da Pianote "Left hand piano patterns"). */
-function acEv(prog,pat,o={}){const ev=[];prog.forEach((c,ci)=>{const ms=o.inv?rh(c,o.inv[ci]):rh(c),b=bassOf(c),NN=chNames(c),nmOf=m=>(NN[pcm(m)]||{}).p;
- const R=ms.map((m,j)=>({m,f:rhF(ms,o.inv?o.inv[ci]:0)[j],h:'d',nm:nmOf(m)}));
- const at=k=>{const x=pat[k];if(x==='B')return[{m:b,f:5,h:'e',nm:nmOf(b)}];if(x==='O')return[{m:b-12,f:5,h:'e',nm:nmOf(b)},{m:b,f:1,h:'e',nm:nmOf(b)}];if(x==='F')return[{m:b+7,f:2,h:'e',nm:nmOf(b+7)}];if(x==='U')return[{m:b+12,f:1,h:'e',nm:nmOf(b)}];
-  if(x==='A')return R;if(x==='T')return[{m:b,f:5,h:'e',nm:nmOf(b)},...R];if(x==='Q')return[{m:b-12,f:5,h:'e',nm:nmOf(b)},{m:b,f:1,h:'e',nm:nmOf(b)},...R];return null};
+function acEv(prog,pat,o={}){
+ if(pat==='T.A.A.A.')return prog.flatMap((c,ci)=>{
+  const full=chEv(c,{inv:o.inv?o.inv[ci]:0,lh:1}),left=full.k.filter(n=>n.h==='e'),right=full.k.filter(n=>n.h!=='e');
+  return [0,1,2,3].map(i=>({k:[...left.map(n=>({...n,...(i?{carry:true}:{hold:8})})),...right.map(n=>({...n}))],d:2,ch:c,g:ci}));
+ });
+ const ev=[];prog.forEach((c,ci)=>{const ms=o.inv?rh(c,o.inv[ci]):rh(c),b=bassOf(c),NN=chNames(c),nmOf=m=>(NN[pcm(m)]||{}).p;
+ const R=ms.map((m,j)=>({m,f:0,h:'d',nm:nmOf(m)}));
+ const at=k=>{const x=pat[k];if(x==='B')return[{m:b,f:0,h:'e',nm:nmOf(b)}];if(x==='O')return[{m:b-12,f:0,h:'e',nm:nmOf(b)},{m:b,f:0,h:'e',nm:nmOf(b)}];if(x==='F')return[{m:b+7,f:0,h:'e',nm:nmOf(b+7)}];if(x==='U')return[{m:b+12,f:0,h:'e',nm:nmOf(b)}];
+  if(x==='A')return R;if(x==='T')return[{m:b,f:0,h:'e',nm:nmOf(b)},...R];if(x==='Q')return[{m:b-12,f:0,h:'e',nm:nmOf(b)},{m:b,f:0,h:'e',nm:nmOf(b)},...R];return null};
  for(let k=0;k<8;k++){const ks=at(k);if(!ks){if(ev.length)ev[ev.length-1].d++;continue}ev.push({k:ks,d:1,ch:c,g:ci,lab:null})}});return ev}
 const acL=(n,s,lead,pat,prog,o={})=>({n,s,ic:'rit',cat:'acp',
  b:()=>exLesson({lead,parts:[{n:n+' · '+prog.map(cdn).join(' '),ev:acEv(prog,pat,o),sub:2,bpm:60,kind:'chord'}],chalBpm:72}),
@@ -1477,42 +1486,42 @@ const LES={
  invm:chL('Inversões do Lá menor','Inversões menores',{ch:['Am','Am','Am'],seq:['Am','Am','Am','Am'],inv:[0,1,2,1],learnT:(c,i)=>'Am · '+['fundamental','1ª inversão','2ª inversão'][i],
   leads:['Lá menor na posição fundamental: Lá, Dó, Mi.','1ª inversão: Dó, Mi, Lá.','2ª inversão: Mi, Lá, Dó.'],trLead:'Sobe pelas inversões e volta.'}),
  perto:chL('Trocas sem pular','Trocas de perto',{ch:['C','F','G','C'],inv:[0,2,1,0],learnT:(c,i)=>cdn(c)+(['',' na 2ª inversão',' na 1ª inversão'][[0,2,1][i]]||''),
-  leads:['Comece no Dó, posição fundamental.','Fá na 2ª inversão: Dó, Fá, Lá. O polegar fica no Dó, só os outros dedos andam.','Sol na 1ª inversão: Si, Ré, Sol. A mão quase não sai do lugar.'],trLead:'Com as inversões, a mão fica parada e só os dedos trocam. É assim que o tecladista acompanha.'}),
+  leads:['Comece no Dó, posição fundamental.','Fá na 2ª inversão: Dó, Fá, Lá. Mantenha o Dó e mova as outras notas.','Sol na 1ª inversão: Si, Ré, Sol. A mão quase não sai do lugar.'],trLead:'Com as inversões, a mão fica parada e só os dedos trocam. É assim que o tecladista acompanha.'}),
  baixo:chL('Baixo na mão esquerda','Baixo na esquerda',{ch:['C','G/B','Am','F'],inv:[0,1,0,2],o:{lh:1},learnT:c=>cdn(c),
-  leads:['A mão esquerda toca a nota do nome do acorde (o baixo), com o dedo 5. A direita faz o acorde.','G/B = Sol com o Si no baixo (baixo invertido): a direita faz o Sol, a esquerda toca o Si.','Lá menor com o Lá no baixo.','Fá com o Fá no baixo, direita na 2ª inversão.'],trLead:'Esquerda no baixo, direita no acorde. O baixo desce: Dó, Si, Lá, Fá.'}),
+  leads:['A mão esquerda toca a nota do nome do acorde (o baixo), enquanto a direita faz o acorde.','G/B = Sol com o Si no baixo (baixo invertido): a direita faz o Sol, a esquerda toca o Si.','Lá menor com o Lá no baixo.','Fá com o Fá no baixo, direita na 2ª inversão.'],trLead:'Esquerda no baixo, direita no acorde. O baixo desce: Dó, Si, Lá, Fá.'}),
 
  /* ===== Nível 4: escalas (módulo 2, "Escala diatônica"; Samuel Murad, "Escala maior" e "Digitação correta") ===== */
  escC:scLesson('C',1),escG:scLesson('G'),escD:scLesson('D'),escF:scLesson('F'),
  duas:chL('Inversão com as duas mãos','Duas mãos',{ch:['C','Am','F','G'],inv:[0,1,2,1],o:{lh:2},learnT:c=>cdn(c)+' com as duas mãos',
-  leads:['A esquerda toca o baixo em oitava (dedos 5 e 1); a direita, o acorde. Som cheio, de igreja.','Lá menor, direita na 1ª inversão.','Fá, direita na 2ª inversão.','Sol, direita na 1ª inversão.'],trLead:'Oitava na esquerda e acorde na direita, quatro tempos cada.'}),
+  leads:['A esquerda toca o baixo em oitava; a direita, o acorde. Som cheio, de igreja.','Lá menor, direita na 1ª inversão.','Fá, direita na 2ª inversão.','Sol, direita na 1ª inversão.'],trLead:'Oitava na esquerda e acorde na direita, quatro tempos cada.'}),
 
  /* ===== Nível 5: acordes com cor (módulo 2: "9 add", "4 sus", "7m", "7M") ===== */
- add9:chL('Acorde com 9 (add9)','Acorde 9',{ch:['Cadd9','Gadd9','Fadd9','Cadd9'],ms:[[60,62,64,67],[55,57,59,62],[53,55,57,60],[60,62,64,67]],o:{lh:1,f:[1,2,3,5]},learnT:c=>cdn(c).replace('add9','(9)'),
+ add9:chL('Acorde com 9 (add9)','Acorde 9',{ch:['Cadd9','Gadd9','Fadd9','Cadd9'],ms:[[60,62,64,67],[67,69,71,74],[65,67,69,72],[60,62,64,67]],o:{lh:1,f:[1,2,3,5]},learnT:c=>cdn(c).replace('add9','(9)'),
   leads:['Acorde com 9 = o acorde maior com a 9ª (a 2ª nota da escala) junto. C(9): Dó, Ré, Mi, Sol. Na cifra aparece como C9 ou Cadd9.','G(9): Sol, Lá, Si, Ré.','F(9): Fá, Sol, Lá, Dó.']}),
- sus4:chL('Acorde 4 (sus4)','Acorde sus4',{ch:['Csus4','C','Gsus4','G'],o:{lh:1},learnT:c=>cdn(c),
-  leads:['Sus4: no lugar da 3ª entra a 4ª. Csus4 = Dó, Fá, Sol. Ele pede para resolver no acorde maior.','Agora o Dó maior: o Fá desce para o Mi. Ouviu a resolução?','Gsus4 = Sol, Dó, Ré.','Sol maior: o Dó desce para o Si.'],trLead:'Sus4 e resolve: o dedo 3 desce meio tom.'}),
- set7:chL('Acorde com 7 (sétima menor)','Acorde 7',{ch:['C','C7','F','G7'],ms:[[60,64,67],[60,64,67,70],[60,65,69],[59,62,65,67]],o:{lh:1},learnT:c=>cdn(c),
+ sus4:chL('Acorde 4 (sus4)','Acorde sus4',{ch:['Csus4','C','Gsus4','G'],ms:[[60,65,67],[60,64,67],[67,72,74],[67,71,74]],o:{lh:1},learnT:c=>cdn(c),
+  leads:['Sus4: no lugar da 3ª entra a 4ª. Csus4 = Dó, Fá, Sol. Ele pede para resolver no acorde maior.','Agora o Dó maior: o Fá desce para o Mi. Ouviu a resolução?','Gsus4 = Sol, Dó, Ré.','Sol maior: o Dó desce para o Si.'],trLead:'Sus4 e resolve: a quarta desce meio tom até a terça.'}),
+ set7:chL('Acorde com 7 (sétima menor)','Acorde 7',{ch:['C','C7','F','G7'],ms:[[60,64,67],[60,64,67,70],[60,65,69],[67,71,74,77]],o:{lh:1},learnT:c=>cdn(c),
   leads:['Dó maior.','C7 (sétima menor): Dó, Mi, Sol + Si♭. A sétima pede para ir para o Fá.','Fá maior, com o Dó embaixo (2ª inversão).','G7: Sol, Si, Ré, Fá. Ele pede para voltar ao Dó.'],trLead:'C → C7 → F → G7: a sétima puxa para o próximo acorde.'}),
- set7M:chL('Acorde com 7M (sétima maior)','Acorde 7M',{ch:['C7M','F7M','C7M','F7M'],ms:[[60,64,67,71],[60,64,65,69],[60,64,67,71],[60,64,65,69]],o:{lh:1},learnT:c=>cdn(c),
-  leads:['C7M (sétima maior): Dó, Mi, Sol, Si. Som suave, de MPB e louvor.','F7M: Fá, Lá, Dó, Mi. Aqui a direita faz Dó, Mi, Fá, Lá e o Fá vai no baixo.'],trLead:'C7M e F7M: a mão direita quase não anda.'}),
+ set7M:chL('Acorde com 7M (sétima maior)','Acorde 7M',{ch:['C7M','F7M','C7M','F7M'],ms:[[60,64,67,71],[65,69,72,76],[60,64,67,71],[65,69,72,76]],o:{lh:1},learnT:c=>cdn(c),
+  leads:['C7M (sétima maior): Dó, Mi, Sol, Si. Som suave, de MPB e louvor.','F7M: Fá, Lá, Dó, Mi. A direita segue essas quatro notas do desenho.'],trLead:'C7M e F7M: prepare a próxima montagem enquanto conta.'}),
 
  /* ===== Nível 6: campo harmônico (módulo 2: "Campo harmônico maior/menor"; Samuel Murad, "Campo harmônico") ===== */
  campo:{n:'Campo harmônico maior',s:'Campo de Dó',ic:'chord',cat:'aco',b:()=>{const C=['C','Dm','Em','F','G','Am','B°','C'];return[
-  ...exLesson({lead:'Os 7 acordes subindo, sempre na posição fundamental: dedos 1-3-5.',parts:[{n:'Campo de Dó subindo',ev:C.map(c=>chEv(c,{d:2})),kind:'chord',sub:1,bpm:60},{n:'Campo de Dó descendo',ev:C.slice().reverse().map(c=>chEv(c,{d:2})),kind:'chord',bpm:60}]})]},
+  ...exLesson({lead:'Os 7 acordes subindo, sempre na posição fundamental.',parts:[{n:'Campo de Dó subindo',ev:C.map(c=>chEv(c,{d:2})),kind:'chord',sub:1,bpm:60},{n:'Campo de Dó descendo',ev:C.slice().reverse().map(c=>chEv(c,{d:2})),kind:'chord',bpm:60}]})]},
   tr:()=>stp('play','Acordes do dia','Campo de Dó subindo e descendo.',['C','Dm','Em','F','G','Am','B°','C','B°','Am','G','F','Em','Dm'].map(c=>chEv(c,{d:2})),{kind:'chord',bpm:72,laps:1})},
  campoG:{n:'Campo de Sol',s:'Campo de Sol',ic:'chord',cat:'aco',b:()=>{const C=['G','Am','Bm','C','D','Em','F#°','G'];return exLesson({lead:'O mesmo desenho começando no Sol: G, Am, Bm, C, D, Em, F♯°. O Fá vira Fá♯.',parts:[{n:'Campo de Sol',ev:C.map(c=>chEv(c,{d:2,lo:55})),kind:'chord',bpm:60}]})},
   tr:()=>stp('play','Acordes do dia','Campo de Sol subindo.',['G','Am','Bm','C','D','Em','F#°','G'].map(c=>chEv(c,{d:2,lo:55})),{kind:'chord',bpm:72,laps:2})},
- campom:{n:'Campo harmônico menor',s:'Campo menor',ic:'chord',cat:'aco',b:()=>{const C=['Am','B°','C','Dm','Em','F','G','Am'];return[
+ campom:{n:'Campo harmônico menor',s:'Campo menor',ic:'chord',cat:'aco',b:()=>{const C=['Am','B°','C','Dm','E7','F','G','Am'];return[
   ...exLesson({lead:'Os 7 acordes de Lá menor subindo.',parts:[{n:'Campo de Lá menor',ev:C.map(c=>chEv(c,{d:2,lo:57})),kind:'chord',bpm:60}]})]},
-  tr:()=>stp('play','Acordes do dia','Campo de Lá menor subindo.',['Am','B°','C','Dm','Em','F','G','Am'].map(c=>chEv(c,{d:2,lo:57})),{kind:'chord',bpm:72,laps:2})},
+  tr:()=>stp('play','Acordes do dia','Campo de Lá menor subindo.',['Am','B°','C','Dm','E7','F','G','Am'].map(c=>chEv(c,{d:2,lo:57})),{kind:'chord',bpm:72,laps:2})},
  graus:chL('I–V–VIm–IV','I V VIm IV',{ch:['C','G','Am','F'],inv:[0,1,0,2],o:{lh:1},learnT:c=>cdn(c),leads:['Grau I: C.','Grau V: G (1ª inversão, perto do Dó).','Grau VIm: Am.','Grau IV: F (2ª inversão).'],trLead:'Uma das sequências mais tocadas: I, V, VIm, IV.'}),
 
  /* ===== Nível 7: acompanhamento (módulo 3, "Acompanhamento no piano 1 a 5") ===== */
- ac1:acL('Acompanhamento 1: acorde inteiro','Acomp. 1','Esquerda no baixo e direita no acorde, juntos no 1 e segurando 4 tempos.','T.......',['C','G','Am','F'],{inv:[0,1,0,2]}),
- ac2:acL('Acompanhamento 2: acorde nos 4 tempos','Acomp. 2','O baixo no 1 e o acorde em cada tempo (1, 2, 3, 4).','T.A.A.A.',['C','G','Am','F'],{inv:[0,1,0,2]}),
- ac3:acL('Acompanhamento 3: baixo e acorde','Acomp. 3','Baixo no 1 e no 3, acorde no 2 e no 4: "tum-tchá".','B.A.B.A.',['C','G','Am','F'],{inv:[0,1,0,2]}),
- ac4:acL('Acompanhamento 4: oitava e colcheias','Acomp. 4','Oitava na esquerda no 1; acorde em colcheias na direita (um, e, dois, e…).','QAAAAAAA',['C','G','Am','F'],{inv:[0,1,0,2]}),
- ac5:acL('Acompanhamento 5: baixo andando','Acomp. 5','Esquerda: tônica, quinta, oitava, quinta (1-5-8-5). Direita: acorde no 1 e segura.','T.F.U.F.',['C','G','Am','F'],{inv:[0,1,0,2]}),
+ ac1:acL("Acompanhamento 1: mãos juntas","Acomp. 1","Toque as duas mãos no 1 e segure até trocar.","T.......",["C", "F", "G"],{inv:[0, 0, 0]}),
+ ac2:acL("Acompanhamento 2: direita no pulso","Acomp. 2","A esquerda segura o baixo; a direita toca no 1, 2, 3 e 4.","T.A.A.A.",["C", "F", "G"],{inv:[0, 0, 0]}),
+ ac3:acL("Trocas com inversões","Inversões","Uma montagem por vez, com as duas mãos juntas no primeiro tempo.","T.......",["C", "Am", "Em", "F", "G", "C"],{inv:[0, 1, 0, 2, 1, 0]}),
+ ac4:acL("Baixo parado, acorde no pulso","Baixo parado","Segure o baixo com a esquerda e marque os quatro tempos com a direita.","T.A.A.A.",["C", "F", "Dm", "G"],{inv:[0, 0, 0, 0]}),
+ ac5:acL("Preparar a chegada","Chegada","Mãos juntas no 1. Escute Mi menor, Fá e Sol.","T.......",["Em", "F", "G"],{inv:[0, 0, 0]}),
 
  /* ===== Nível 8: pentatônica, blues e improviso (módulo 4, "Harmonia e improviso") ===== */
  pM:scLesson('pM'),pm:scLesson('pm'),bl:scLesson('bl'),
@@ -1530,12 +1539,7 @@ const LES={
   mcQ('Pergunta 1 de 6','Fórmula do acorde menor:','1 ♭3 5',['1 3 5','1 3 ♭5','1 4 5']),mcQ('Pergunta 2 de 6','O que o 7M tem a mais que o maior?','a 7ª maior',['a 7ª menor','a 9ª','a 4ª']),
   mcQ('Pergunta 3 de 6','Quais são as notas do D7?','Ré, Fá♯, Lá, Dó',['Ré, Fá, Lá, Dó','Ré, Fá♯, Lá, Dó♯','Ré, Sol, Lá, Dó']),mcQ('Pergunta 4 de 6','Quais são as notas do Em?','Mi, Sol, Si',['Mi, Sol♯, Si','Mi, Sol, Si♭','Mi, Lá, Si']),
   mcQ('Pergunta 5 de 6','No Csus4, que nota entra no lugar do Mi?','Fá',['Ré','Sol','Lá']),mcQ('Pergunta 6 de 6','Quais são as notas do F7M?','Fá, Lá, Dó, Mi',['Fá, Lá, Dó, Mi♭','Fá, Lá♭, Dó, Mi','Fá, Lá, Ré, Mi'],{pass:1})]},
- apoj:{n:'Apojatura',ic:'tec',cat:'aq',b:()=>exLesson({lead:'Apojatura: uma nota vizinha meio tom abaixo, bem rápida, que escorrega para a nota do acorde. Dá o "tempero" do teclado gospel.',parts:[
-   {n:'Apojatura no Dó',ev:exT('D#4 E4+C4+G4:3 . .','2 3+1+5','d',"Ré♯ → Mi|Dó maior||"),sub:2,bpm:60},{n:'Apojatura no Fá',ev:exT('G#4 A4+F4+C5:3 . .','2 3+1+5','d',"Sol♯ → Lá|Fá maior||"),sub:2,bpm:60}]}),
-  tr:()=>stp('play','Aquecimento','Apojatura no Dó.',exT('D#4 E4+C4+G4:3 . . G#4 A4+F4+C5:3 . .','2 3+1+5 . . 2 3+1+5'),{sub:2,bpm:66,laps:2})},
- arp:{n:'Arpejo e dedilhado',s:'Dedilhado',ic:'tec',cat:'acp',b:()=>exLesson({lead:'Arpejo = as notas do acorde uma de cada vez. Esquerda: 1-5-8 (Dó, Sol, Dó). Direita: as notas do acorde subindo.',parts:[
-   {n:'Dedilhado na esquerda',ev:exT('C3 G3 C4 G3','5e 2e 1e 2e'),bpm:70},{n:'Dedilhado nas duas mãos',ev:exT('C3 G3 C4 E4 G4 E4 C4 G3','5e 2e 1 2 3 2 1 2e'),sub:2,bpm:60}]}),
-  tr:()=>stp('play','Acompanhamento do dia','Dedilhado nas duas mãos.',exT('C3 G3 C4 E4 G4 E4 C4 G3 A2 E3 A3 C4 E4 C4 A3 E3','5e 2e 1 2 3 2 1 2e 5e 2e 1 2 3 2 1 2e'),{sub:2,bpm:66,laps:2})}};
+ apoj:{},arp:{}};
 
 /* aquecimento da escala também como técnica no Treino */
 ['escC','escG'].forEach(id=>{});
@@ -1546,20 +1550,20 @@ const BLOCKS=[
  {t:'Tom, semitom e acordes',d:'Tom e semitom · acorde maior e menor · teclas pretas',l:['semi','maior','menor','pretas'],
   prova:['Dizer quantos tons há entre duas notas','C, F, G, Am, Dm, Em sem olhar o celular','D, A e E com a tecla preta certa','C → F → G → C com 2 tempos por acorde']},
  {t:'Inversões',d:'Cifra · inversões · trocas de perto · baixo na esquerda',l:['cifra','inv','invm','perto','baixo'],
-  prova:['Dó maior nas 3 posições, subindo e descendo','C → F → G → C sem tirar o polegar do Dó','C → G/B → Am → F com o baixo na esquerda','Ler a cifra de 6 acordes']},
+  prova:['Dó maior nas 3 posições, subindo e descendo','C → F → G → C movendo poucas notas','C → G/B → Am → F com o baixo na esquerda','Ler a cifra de 6 acordes']},
  {t:'Escalas',d:'Dó, Sol, Ré e Fá maior · duas mãos',l:['escC','escG','escD','escF','duas'],
   prova:['Escala de Dó maior com as duas mãos, a 70 bpm','Sol, Ré e Fá maior com a mão direita','C → Am → F → G com oitava na esquerda']},
  {t:'Acordes com cor',d:'Acorde 9 · sus4 · 7 · 7M',l:['add9','sus4','set7','set7M'],
   prova:['C(9), G(9) e F(9)','Csus4 → C e Gsus4 → G','C → C7 → F → G7','C7M → F7M sem parar']},
  {t:'Campo harmônico',d:'Campo de Dó, de Sol e de Lá menor · I–V–vi–IV',l:['campo','campoG','campom','graus'],
   prova:['Os 7 acordes de Dó subindo e descendo','Os 7 acordes de Sol','Os 7 acordes de Lá menor','I–V–vi–IV em Dó com baixo na esquerda']},
- {t:'Acompanhamento',d:'Cinco jeitos de acompanhar uma música',l:['ac1','ac2','ac3','ac4','ac5'],
-  prova:['C–G–Am–F com os acompanhamentos 1, 2 e 3','Acompanhamento 4 (colcheias) a 70 bpm','Acompanhamento 5 com o baixo andando']},
+ {t:'Acompanhamento',d:'Mãos juntas · direita no pulso · inversões',l:['ac1','ac2','ac3','ac4','ac5'],
+  prova:['C–F–G com as mãos juntas no tempo 1','Segurar o baixo enquanto a direita marca quatro tempos','Tocar os exercícios de inversão e chegada com clareza']},
  {t:'Pentatônica e blues',d:'Pentatônica maior e menor · escala blues · improviso',l:['pM','pm','bl','imp1','imp2'],
   prova:['Pentatônica de Dó maior e de Lá menor, a 80 bpm','Escala blues de Lá subindo e descendo','1 minuto de improviso na base pop','1 minuto de improviso no blues']},
  {t:'Ciclo das quartas',d:'Maiores, menores e com sétima nos 12 tons',l:['q4M','q4m','q47'],
   prova:['Os 12 acordes maiores no ciclo das quartas','Os 12 menores','Os 12 acordes com 7, com baixo na esquerda']},
- {t:'Montar acordes',d:'Fórmula dos acordes · apojatura · dedilhado',l:['form','apoj','arp'],
+ {t:'Montar acordes',d:'Fórmula dos acordes · estudo com clareza · preparar o arpejo',l:['form','apoj','arp'],
   prova:['Montar 3 acordes que o coordenador pedir (ex.: E7, Fm, D7M)','Apojatura no Dó e no Fá','Dedilhado nas duas mãos em C–Am']}];
 /* Roteiro remanescente. Os blocos publicados são acrescentados abaixo a partir dos resumos auditados. */
 const ROAD=[];
@@ -1641,7 +1645,7 @@ const AU={
   {m:'<b>Inversão</b> = as mesmas notas em outra ordem. O acorde continua sendo o mesmo. Na <b>posição fundamental</b> a tônica fica embaixo.',big:'C',mk:mkOf([60,64,67],{t:T3,g:T3,rt:0}),rg:[59,77],snd:[[60,64,67]]},
   {m:'<b>1ª inversão</b>: o Dó sobe para o topo e a 3ª (<b>Mi</b>) fica embaixo: Mi, Sol, Dó.',mk:mkOf([64,67,72],{t:['1','2','5'],g:['3','5','1'],rt:2}),rg:[59,77],snd:[[64,67,72]]},
   {m:'<b>2ª inversão</b>: agora a 5ª (<b>Sol</b>) fica embaixo: Sol, Dó, Mi.',mk:mkOf([67,72,76],{t:T3,g:['5','1','3'],rt:1}),rg:[59,77],snd:[[67,72,76]]},
-  {m:'Para que serve? Para a mão <b>andar pouco</b> nas trocas. C → F com o F na 2ª inversão (Dó, Fá, Lá): o polegar nem sai do Dó!',flow:['C',{a:'só 2 dedos andam'},'F'],mk:mkOf([60,65,69],{t:T3}),rg:[59,71],snd:[[60,64,67],[60,65,69]]},
+  {m:'Para que serve? Para a mão <b>andar pouco</b> nas trocas. C → F com o F na 2ª inversão (Dó, Fá, Lá): o Dó continua na mesma tecla!',flow:['C',{a:'duas notas mudam'},'F'],mk:mkOf([60,65,69],{t:T3}),rg:[59,71],snd:[[60,64,67],[60,65,69]]},
   {m:'Sua vez.',q:{q:'Mi, Sol, Dó é qual posição do Dó maior?',opts:shuffle(['1ª inversão','2ª inversão','Fundamental']),a:'1ª inversão',why:'O Mi (a 3ª) está embaixo'}},
   {m:'Bora tocar!',sum:['Fundamental: a tônica embaixo','1ª inversão: a 3ª embaixo','2ª inversão: a 5ª embaixo','Inversão = mão andando pouco']}]),
  baixo:()=>aula('Baixo na mão esquerda',[
@@ -1756,12 +1760,14 @@ function avDeck(x){const a=x.seq&&x.seq[0],z=x.seq&&x.seq[x.seq.length-1],cards=
  cards.push({m:'Leve estas ideias para o teclado.',sum:x.sum,cheer:1});
  return aula(x.n,cards);
 }
+const ADVMETA={};
 const ADVQ={};
-function addAdvanced(level,defs){ADVQ[level]=[];
+function addAdvanced(level,defs){ADVQ[level]=ADVQ[level]||[];
  defs.forEach(x=>{
+  ADVMETA[x.id]=x;
   ADVQ[level].push(...x.q);
   AU[x.id]=()=>avDeck(x);
-  const events=()=>x.seq.map(id=>avEvent(id));
+  const events=()=>x.events?x.events():x.seq.map(id=>avEvent(id));
   LES[x.id]={n:x.n,s:x.s||x.n,ic:x.theory?'quiz':x.cat==='imp'?'play':'chord',cat:x.cat||'aco',source:x.source,
    b:()=>x.theory?x.q.map((q,i)=>avMC(q,i===x.q.length-1?1:0)):[
     ...[...new Set(x.seq)].map(id=>({t:'learn',title:AV[id].c,lead:'Azul: esquerda. Laranja: direita. Monte as notas e toque juntas.',ev:[avEvent(id)],chord:AV[id].c})),
@@ -1814,6 +1820,31 @@ BLOCKS.push({"t": "Show final", "d": "Montagens · cadências · harmonia · imp
  for(let n=11;n<=20;n++)ADVQ[n]=q[order[n-1]+1];
 }
 
+/* Conteúdo novo com fontes dos cursos — Parte 3. */
+Object.assign(AV,{"neoDsus": {"c": "Dsus9", "lh": "D3 A3", "rh": "C4 E4 G4"}, "neoCm": {"c": "Cm7(11)", "lh": "G3 C4", "rh": "F4 Bb4 Eb5"}, "vaDsus": {"c": "Dsus4", "lh": "D3", "rh": "G3 C4 E4"}, "vaBsus": {"c": "Bsus4", "lh": "B2", "rh": "E3 A3 C#4"}});
+addAdvanced(12,[{"id": "neoA", "n": "Neo soul: preparar duas trocas", "seq": ["amB", "neoDsus"], "cat": "acp", "source": "samuel-murad/_resumos/05 Neo Soul na Prática/Aula 09 base 8 - Am7 Dsus Cm7 C7M.mp3.md; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.8 e 17; samuel-murad/_resumos/02 Harmonia Moderna e Poliacordes/Apostila - Harmonia Moderna e Poliacordes.pdf.md p.8 (sus transposto +2 semitons)", "intro": "Vamos usar a base <b>Am7 → Dsus → Cm7 → C7M</b>. Primeiro, só as duas primeiras montagens.", "solve": "Na base aparece Am7. Nosso desenho conhecido é <b>Am7(11)</b>, com a cor da 11ª. Depois vem <b>Dsus9</b>.", "after": "Aqui treinamos um acorde por compasso, juntos no 1. As cores 11 e 9 vêm das montagens estudadas.", "sum": ["Harmonia da base: Am7 e Dsus", "Montagens: Am7(11) e Dsus9", "Um ataque no 1, quatro tempos por acorde"], "q": [["Você vai passar de Am7 para o segundo acorde da base. Qual prepara?", "Dsus", "Cm7", "C7M"], ["A cifra da base escreve Am7. Qual cor o desenho estudado acrescenta?", "11ª", "Uma nota aleatória", "Só volume"], ["Como começar este treino?", "Junto no tempo 1", "Sem contar os tempos", "Trocando a cada toque"]]}, {"id": "neoB", "n": "Neo soul: contraste menor e maior", "seq": ["neoCm", "cVC2"], "cat": "acp", "source": "samuel-murad/_resumos/05 Neo Soul na Prática/Aula 09 base 8 - Am7 Dsus Cm7 C7M.mp3.md; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.8 e 11–13 (Cm7(11) transposto +5 semitons da formação 2 de Gm11)", "intro": "Na segunda metade da base aparecem <b>Cm7 e C7M</b>. Vamos ouvir o contraste entre menor e maior.", "solve": "Os desenhos do treino são <b>Cm7(11)</b> e <b>C7M(9)</b>. As tensões são as cores das montagens já estudadas.", "after": "Prepare cada mão com calma. O nome da base continua Cm7 → C7M; o player mostra a montagem com suas cores.", "sum": ["Base: Cm7 → C7M", "Desenhos documentados, sem dedos prescritos", "Escute a mudança de menor para maior"], "q": [["A base chegou em Cm7. Qual é a próxima qualidade?", "Maior com 7M", "Menor outra vez", "Diminuto"], ["Qual desenho do treino é menor?", "Cm7(11)", "C7M(9)", "Nenhum"], ["Se a fonte não marca os dedos, você deve…", "Usar os que ficarem confortáveis", "Copiar números que não aparecem", "Esticar a mão a qualquer custo"]]}, {"id": "neoBase", "n": "Neo soul: a sequência da base", "seq": ["amB", "neoDsus", "neoCm", "cVC2"], "cat": "acp", "source": "samuel-murad/_resumos/05 Neo Soul na Prática/Aula 09 base 8 - Am7 Dsus Cm7 C7M.mp3.md; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md pp.8, 11–13 e 17; samuel-murad/_resumos/02 Harmonia Moderna e Poliacordes/Apostila - Harmonia Moderna e Poliacordes.pdf.md p.8, transposições registradas em docs/curriculo.md", "intro": "Agora junte a sequência <b>Am7 → Dsus → Cm7 → C7M</b>, na ordem do nome da base.", "solve": "No teclado, usamos <b>Am7(11) → Dsus9 → Cm7(11) → C7M(9)</b>. São as montagens documentadas, com as cores indicadas.", "after": "Por enquanto, um acorde por compasso e ataque no 1. O andamento de treino é uma escolha do app.", "sum": ["Conserve a ordem dos quatro acordes", "Leia o desenho de cada mão", "Conte quatro tempos antes de trocar"], "q": [["Depois de Dsus, qual acorde da base você prepara?", "Cm7", "Am7", "C7M"], ["Você chegou ao quarto acorde. Qual vem ao repetir a base?", "Am7", "Dsus", "Cm7"], ["Qual é o último acorde no nome da base?", "C7M", "Dsus", "Am7"]]}]);
+BLOCKS[11].t="Neo soul: montagens e bases";BLOCKS[11].l.push("neoA","neoB","neoBase");BLOCKS[11].prova.push("Tocar a sequência da base Am7–Dsus–Cm7–C7M com as montagens estudadas");
+addAdvanced(13,[{"id": "louvorVA", "n": "Louvor: acompanhar um recorte", "seq": ["vaDsus", "vaBsus"], "cat": "acp", "source": "videoaula-96/_resumos/05 (Bônus) Tudo Que Eu Sou - (Eli Soares)/08 Arranjo - Tudo que eu sou.pdf.md p.2, c.30; videoaula-96/_resumos/05 (Bônus) Tudo Que Eu Sou - (Eli Soares)/08 Lista de acordes/REFRAO 1/Dsus4.jpg.md e Bsus4.jpg.md", "intro": "Vamos acompanhar um recorte de <b>Tudo Que Eu Sou</b>. A harmonia vem do arranjo estudado, sem letra.", "solve": "No compasso 30, o recorte passa de <b>Dsus4 para Bsus4</b>. No arranjo, essas cifras usam também a 7ª e a 9ª nos desenhos.", "after": "Este treino simplifica a duração: um acorde por compasso, ataque no 1. A levada completa do arranjo fica para depois.", "sum": ["Harmonia do recorte: Dsus4 → Bsus4", "Siga as notas de cada mão", "Duração simplificada para estudar a troca"], "q": [["Você está no Dsus4. Qual desenho prepara a seguir no recorte?", "Bsus4", "C7M", "Am7"], ["Qual mão toca o baixo Si2 do Bsus4?", "Esquerda", "Direita", "As duas na mesma tecla"], ["Este treino reproduz toda a levada do arranjo?", "Não, simplifica a duração para estudar a harmonia", "Sim, até as pausas", "Sim, em velocidade original"]]}]);BLOCKS[12].l.push("louvorVA");BLOCKS[12].prova.push("Acompanhar o recorte Dsus4–Bsus4 do arranjo de louvor");
+addAdvanced(18,[{"id": "preparaHG", "n": "Preparar outro acorde do campo", "seq": ["c9", "fm9"], "cat": "aco", "source": "harmonia-de-gigante/_resumos/01 Modulo 1 - Fundamentos Básicos/03 Harmonia Funcional.pdf.md p.1, C7 → Fmaj7; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.17, montagens C7(9) e Fmaj7(9)", "intro": "Dentro de Dó maior, <b>Fá é o IV grau</b>. O C7 pode preparar essa chegada: é uma dominante de outro acorde do campo.", "solve": "Na tabela aparece <b>C7 → Fmaj7</b>. Vamos ouvir as montagens conhecidas <b>C7(9) → F7M(9)</b>.", "after": "Escolha o alvo antes de tocar. Aqui o alvo é Fá; a montagem com nona vem do estudo de acordes que você já conhece.", "sum": ["Um acorde do campo pode virar alvo", "C7 prepara Fá", "As notas da prática vêm das montagens auditadas"], "q": [["Você está em Dó e quer preparar Fá. Qual dominante da tabela escolhe?", "C7", "D7", "E7"], ["Qual é o alvo da troca estudada?", "Fá", "Ré", "Lá"], ["C7(9) vai para F7M(9). Qual mão muda Si♭3 para Lá3?", "Esquerda", "Direita", "Nenhuma"]]}]);BLOCKS[17].l.push("preparaHG");BLOCKS[17].prova.push("Escolher C7 para preparar Fá dentro do campo de Dó");
+
+// Números de acordes ficam fora quando não foram prescritos na fonte.
+const chordLessons=['maior','menor','pretas','inv','invm','perto','baixo','duas','add9','sus4','set7','set7M','campo','campoG','campom','graus','q4M','q4m','q47','form','cifra','pM','pm','bl'];
+chordLessons.forEach(id=>{if(!AU[id])return;const before=AU[id];AU[id]=()=>{const deck=before();deck.cards.forEach(c=>{if(c.m&&c.m.startsWith('Dedos da mão direita, subindo:'))c.m='A descrição não informa a mão desses dedos. Use uma posição confortável e siga as notas.';Object.values(c.mk||{}).forEach(n=>{if(/^\d+$/.test(n.t||''))n.t='';if(n.f)n.f=0})});deck.cards[0].m+='<br><br>Aqui o material não marca os dedos: use os que ficarem confortáveis.';return deck}});
+LES["ac1"].source="samuel-murad/_resumos/01 Harmonia Básica/Apostila - Harmonia Básica.pdf.md p.15, estágios 1–2; p.16, Série 1; p.19, inversões";
+AU["ac1"]=()=>aula("Acompanhamento 1: mãos juntas",[{"m": "Toque as duas mãos no 1 e segure até trocar. Aqui o material não marca os dedos: use os que ficarem confortáveis.", "mk": {"60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [59, 74], "snd": [[60, 64, 67]]}, {"m": "Exemplo: prepare o baixo com a esquerda e o acorde com a direita. As cores mostram as duas mãos.", "mk": {"48": {"h": "e", "t": ""}, "60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [47, 74], "snd": [[48, 60, 64, 67]]}, {"m": "Sua vez de aplicar.", "mk": {"60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [59, 74], "q": {"q": "Se o acorde dura quatro tempos, quando você prepara a próxima troca?", "a": "Enquanto conta 2, 3 e 4", "opts": ["Enquanto conta 2, 3 e 4", "Só depois de perder o pulso", "Sem ouvir o clique"]}}, {"m": "Uma troca de cada vez.", "sum": ["Prepare as mãos", "Conte os quatro tempos", "Troque sem perder o pulso"]}]);
+LES["ac2"].source="samuel-murad/_resumos/01 Harmonia Básica/Apostila - Harmonia Básica.pdf.md p.15, estágios 1–2; p.16, Série 1; p.19, inversões";
+AU["ac2"]=()=>aula("Acompanhamento 2: direita no pulso",[{"m": "A esquerda segura o baixo; a direita toca no 1, 2, 3 e 4. Aqui o material não marca os dedos: use os que ficarem confortáveis.", "mk": {"60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [59, 74], "snd": [[60, 64, 67]]}, {"m": "Exemplo: prepare o baixo com a esquerda e o acorde com a direita. As cores mostram as duas mãos.", "mk": {"48": {"h": "e", "t": ""}, "60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [47, 74], "snd": [[48, 60, 64, 67]]}, {"m": "Sua vez de aplicar.", "mk": {"60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [59, 74], "q": {"q": "Se o acorde dura quatro tempos, quando você prepara a próxima troca?", "a": "Enquanto conta 2, 3 e 4", "opts": ["Enquanto conta 2, 3 e 4", "Só depois de perder o pulso", "Sem ouvir o clique"]}}, {"m": "Uma troca de cada vez.", "sum": ["Prepare as mãos", "Conte os quatro tempos", "Troque sem perder o pulso"]}]);
+LES["ac3"].source="samuel-murad/_resumos/01 Harmonia Básica/Apostila - Harmonia Básica.pdf.md p.15, estágios 1–2; p.16, Série 1; p.19, inversões";
+AU["ac3"]=()=>aula("Trocas com inversões",[{"m": "Uma montagem por vez, com as duas mãos juntas no primeiro tempo. Aqui o material não marca os dedos: use os que ficarem confortáveis.", "mk": {"60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [59, 74], "snd": [[60, 64, 67]]}, {"m": "Exemplo: prepare o baixo com a esquerda e o acorde com a direita. As cores mostram as duas mãos.", "mk": {"48": {"h": "e", "t": ""}, "60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [47, 74], "snd": [[48, 60, 64, 67]]}, {"m": "Sua vez de aplicar.", "mk": {"60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [59, 74], "q": {"q": "Se o acorde dura quatro tempos, quando você prepara a próxima troca?", "a": "Enquanto conta 2, 3 e 4", "opts": ["Enquanto conta 2, 3 e 4", "Só depois de perder o pulso", "Sem ouvir o clique"]}}, {"m": "Uma troca de cada vez.", "sum": ["Prepare as mãos", "Conte os quatro tempos", "Troque sem perder o pulso"]}]);
+LES["ac4"].source="samuel-murad/_resumos/01 Harmonia Básica/Apostila - Harmonia Básica.pdf.md p.15, estágios 1–2; p.16, Série 1; p.19, inversões";
+AU["ac4"]=()=>aula("Baixo parado, acorde no pulso",[{"m": "Segure o baixo com a esquerda e marque os quatro tempos com a direita. Aqui o material não marca os dedos: use os que ficarem confortáveis.", "mk": {"60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [59, 74], "snd": [[60, 64, 67]]}, {"m": "Exemplo: prepare o baixo com a esquerda e o acorde com a direita. As cores mostram as duas mãos.", "mk": {"48": {"h": "e", "t": ""}, "60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [47, 74], "snd": [[48, 60, 64, 67]]}, {"m": "Sua vez de aplicar.", "mk": {"60": {"h": "d", "t": ""}, "64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}}, "rg": [59, 74], "q": {"q": "Se o acorde dura quatro tempos, quando você prepara a próxima troca?", "a": "Enquanto conta 2, 3 e 4", "opts": ["Enquanto conta 2, 3 e 4", "Só depois de perder o pulso", "Sem ouvir o clique"]}}, {"m": "Uma troca de cada vez.", "sum": ["Prepare as mãos", "Conte os quatro tempos", "Troque sem perder o pulso"]}]);
+LES["ac5"].source="samuel-murad/_resumos/01 Harmonia Básica/Apostila - Harmonia Básica.pdf.md p.15, estágios 1–2; p.16, Série 1; p.19, inversões";
+AU["ac5"]=()=>aula("Preparar a chegada",[{"m": "Mãos juntas no 1. Escute Mi menor, Fá e Sol. Aqui o material não marca os dedos: use os que ficarem confortáveis.", "mk": {"64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}, "71": {"h": "d", "t": ""}}, "rg": [59, 74], "snd": [[64, 67, 71]]}, {"m": "Exemplo: prepare o baixo com a esquerda e o acorde com a direita. As cores mostram as duas mãos.", "mk": {"64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}, "71": {"h": "d", "t": ""}, "52": {"h": "e", "t": ""}}, "rg": [47, 74], "snd": [[52, 64, 67, 71]]}, {"m": "Sua vez de aplicar.", "mk": {"64": {"h": "d", "t": ""}, "67": {"h": "d", "t": ""}, "71": {"h": "d", "t": ""}}, "rg": [59, 74], "q": {"q": "Se o acorde dura quatro tempos, quando você prepara a próxima troca?", "a": "Enquanto conta 2, 3 e 4", "opts": ["Enquanto conta 2, 3 e 4", "Só depois de perder o pulso", "Sem ouvir o clique"]}}, {"m": "Uma troca de cada vez.", "sum": ["Prepare as mãos", "Conte os quatro tempos", "Troque sem perder o pulso"]}]);
+
+
+// Exercícios sem transcrição não são apresentados como execução do curso.
+addAdvanced(10,[{"id": "apoj", "n": "Estudar com clareza", "theory": true, "cat": "teo", "source": "samuel-murad/_resumos/01 Harmonia Básica/Apostila - Harmonia Básica.pdf.md pp.2 e 22; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.5, exemplo F", "intro": "Estude lentamente, primeiro com as mãos separadas e depois juntas. Busque clareza antes da velocidade.", "solve": "Se uma troca fica irregular, diminua o andamento e prepare uma mão de cada vez. O exemplo mostra os sons de Fá maior.", "figure": {"m": "Veja os três sons escritos do Fá maior. A pauta não determina a mão.", "mk": {"65": {"h": "p", "t": ""}, "69": {"h": "p", "t": ""}, "72": {"h": "p", "t": ""}}, "rg": [64, 74], "snd": [[65, 69, 72]]}, "after": "Quando a troca estiver clara, junte as mãos e mantenha o pulso.", "sum": ["Devagar primeiro", "Mãos separadas, depois juntas", "Clareza e regularidade"], "q": [["Uma troca ficou irregular. O que você faz primeiro?", "Diminui o andamento e separa as mãos", "Acelera mais", "Toca sem ouvir"], ["Quando juntar as mãos?", "Depois de preparar cada uma", "Antes de localizar as notas", "Sem conferir o desenho"], ["Qual é o foco do estudo?", "Clareza e regularidade", "Só velocidade", "Só volume"]]}, {"id": "arp", "n": "Preparar os sons do arpejo", "s": "Preparar arpejo", "theory": true, "cat": "teo", "source": "samuel-murad/_resumos/01 Harmonia Básica/Apostila - Harmonia Básica.pdf.md p.23; samuel-murad/_resumos/06 Fundamentos dos Acordes do Jazz/Apostila - Fundamentos dos Acordes do Jazz.pdf.md p.5, exemplo F", "intro": "Um arpejo apresenta os sons do acorde um depois do outro. Primeiro reconheça quais sons pertencem ao conjunto.", "solve": "O Fá maior escrito tem Fá4, Lá4 e Dó5. Escute o conjunto antes de estudar as notas separadas.", "figure": {"m": "Veja os três sons escritos do Fá maior. A pauta não determina a mão.", "mk": {"65": {"h": "p", "t": ""}, "69": {"h": "p", "t": ""}, "72": {"h": "p", "t": ""}}, "rg": [64, 74], "snd": [[65, 69, 72]]}, "after": "Reconheça as notas e procure regularidade. O desenho mostra o conjunto, sem prescrever um dedilhado.", "sum": ["Arpejo usa notas do acorde", "Primeiro reconheça o conjunto", "Busque regularidade"], "q": [["Você quer preparar o arpejo do desenho. Qual conjunto escolhe?", "Fá, Lá e Dó", "Fá, Lá♭ e Dó", "Fá, Sol e Si"], ["O arpejo apresenta as notas…", "Uma depois da outra", "Sempre juntas", "Sem relação com o acorde"], ["A pauta do exemplo fixa os dedos?", "Não", "Sim, 1-3-5", "Sim, 2-4-5"]]}]);
+BLOCKS[9].prova=["Explicar as fórmulas dos acordes estudados","Escolher uma forma de estudar uma troca irregular","Reconhecer as notas do acorde antes do arpejo"];
 /* ---------- improviso: base + escala marcada no teclado + dica de harmonia ---------- */
 const SY=id=>STY[id],bid=x=>String(x).split('@')[0];
 /* bases (mesmas da Trilha da Guitarra, sem o piano, que agora é ele): bateria, baixo e guitarra */
