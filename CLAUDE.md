@@ -30,10 +30,10 @@ Novo no teclado:
 | `kbSVG`, `kbGeo`, `kbRange` | Desenho do teclado com bolinhas (laranja direita, azul esquerda, anel dourado na tônica) |
 | `FALL`, `fallSetup`, `fallDraw`, `fallStart` | Notas caindo (canvas) acima do teclado; no Desafio a cascata some até 32% na 2ª volta; desligado com "reduzir movimento" |
 | `pno`, `pnoAll` | Piano sintetizado |
-| `P`, `setupPlayer`, `playerStep` | Player (nota da vez acesa, "troca em N") |
+| `P`, `setupPlayer`, `playerStep`, `posGroups` | Player (nota da vez acesa, "troca em N"); o teclado mostra a posição da mão da vez (troca quando uma tecla muda de dedo) |
 | `stp`, `exLesson`, `chLesson`, `scLesson`, `acL`, `impL` | Construtores de lição; passos `info`, `learn`, `tap`, `mc`, `ear`, `imp`, `see`/`play`, `quiz` |
 | `aula()`, `AU`, `vAula`, `aulaAct` | **Aula de explicação** antes da prática: o mascote explica em cartões (`m` fala, `mk`/`rg` teclado, `big`, `flow`, `tbl`, `hand`, `snd` + `arp` som, `q` pergunta, `sum` resumo). `AU[id]` entra como 1º passo da lição `id` (`buildLesson`). Uma ideia por cartão, desenho + som junto do texto, exemplo resolvido → ele tenta, pergunta no meio, resumo no fim. **Teoria só dos materiais** (fonte no topo de `AU`) |
-| `SC`, `LES`, `BLOCKS`, `ROAD` | Escalas, lições, os 10 níveis e os níveis 11–20 "em breve" |
+| `SC`, `LES`, `BLOCKS`, `ROAD` | Escalas, lições e os 20 níveis (11–20 entram por `addAdvanced`/`addTechnique`) |
 | `treinoNodes`, `buildTreino` | Treino do dia em trilha de dias (igual à guitarra) |
 | `STY`, `hTip`, `impHTML` | Bases de improviso e dica de harmonia |
 | `vPrac`, `PM` | Praticar: escalas, acordes, acompanhamento, aquecimento, improviso, metrônomo |
@@ -50,6 +50,6 @@ Antes de publicar: screenshots 390×844 → agente `design-reviewer` → corrigi
 
 ## Próximos passos
 
-1. Níveis 11–20 a partir dos vídeos (TEF 8–14, Harmonia de Gigante, VideoAula 96): transcrever os voicings das aulas e trazer para o pai aprovar.
+1. Lacunas sem fonte (ver `docs/proposta-neo-soul-e-pendencias.md`): levada de neo soul, II–V–I menor e formações A/B completas, walking bass/shuffle/riffs, diminutos de passagem, quartais/drop 2, licks. Só entram com notas, mãos e ritmo legíveis nos materiais ou duas fontes concordantes.
 2. Conferir os acompanhamentos 1–5 (nível 7) com os vídeos do Tecladista em Foco.
 3. Escutar o teclado pelo microfone (reaproveitar `yin()` da guitarra para notas soltas; cromagrama para acordes). MIDI pelo cabo USB (Web MIDI) também é uma opção.

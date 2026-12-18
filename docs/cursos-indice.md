@@ -42,3 +42,16 @@ O conteúdo (vídeos, PDFs, áudios) fica fora do git, em `docs/Modelos/`, quand
 5. **Modos gregos:** características de cada modo; intervalos e tríades de referência; empréstimo modal
 6. **Mestre da improvisação:** improvisação como linguagem; vocabulário; 10 escalas principais; escalas para dominantes; alterada e diminuta; menor harmônica e melódica; cromatismo; notas de referência; pentatônica; variações melódicas e rítmicas; licks
 7. **Tecnologia da escala pentatônica:** construção; aplicação; acordes extraídos; combinações; licks
+
+## Gidi Ferreira — SuperCombo 6 Cursos (Hotmart, levantado em 2026-12-17)
+
+Só vídeo: as aulas não têm material para baixar nem legenda. São ~23 h no total.
+
+| Curso | Aulas | Duração | Conteúdo (títulos das aulas) |
+| --- | --- | --- | --- |
+| Piano Dream | 14 | 1,8 h | 3 divisões da música, conhecendo o teclado, ler cifras, montar acordes, sequências de acordes 1–2, 4 músicas fáceis (louvor e infantil), fragmentação |
+| Top Tecladista | 35 | 4,1 h | campo harmônico 1–4, montagem de acorde 1–4, ciclo das quintas/quartas, substituição de acordes, aprendendo a cifrar, funções harmônicas, trítono (sub 5), tonal, abertura, movimentos e progressões, "Movimento em" C a B (12 tons), melody chord |
+| Ouvir e Tocar | 38 | 8,6 h | estrutura, técnicas usadas, novo campo harmônico, sistema de números, inversão, rearmonização em sexta, técnica pedal (drops), entendendo o 2-5-1, músicas de louvor (arranjos), melody chord, transportar, exercício 2-5-1 com acordes neo soul |
+| Academia da Improvisação | 65 | 4,9 h | base do método, acordes básicos, aberturas; escalas (jônico, dórico, pentatônicas, menor harmônica, dom-dim, alterada, penta blues, penta blues híbrida, quartal, hexafônica); princípios (notas do acorde, aproximação cromática, resolução retardada, notas vizinhas, notas a evitar, outside); padrões 1–12 e compostos 2-5-1; aplicação no playback |
+| Movemaps | 24 | 0,4 h+ | como aplicar os movimentos, movimentos 1–22 |
+| Fórmula Neo Soul | 24 | 2,8 h | multitonalidade, fórmula dos acordes, fusão neo soul, teoria de escala e melodia, timbre, variações 1–4 explicadas, variações 1–10 com tom e BPM (Cm 83, C 112, Cm 150, Rhodes 86…) |
