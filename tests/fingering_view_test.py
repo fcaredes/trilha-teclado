@@ -30,12 +30,24 @@ async def main():
   assert await pg.evaluate(dots)=={'k48':'1','k52':'2','k53':'3','k55':'4','k57':'5'},await pg.evaluate(dots)
   assert await pg.evaluate("T.P.gmk.length===2 && T.P.gi[7]===0 && T.P.gi[8]===1")
   await pg.screenshot(path=str(OUT/'hanon1-posicao1.png'))
+  bigX="()=>Math.round(document.querySelector('#ro1 b').getBoundingClientRect().left)"
+  x0=await pg.evaluate(bigX)
+  # Na última nota da 1ª posição, o teclado já mostra a tecla de entrada da próxima (Ré 1).
+  await pg.evaluate("T.A.ptoggle()")
+  await pg.wait_for_function("T.P.cur===7",timeout=15000,polling=20)
+  assert (await pg.evaluate(dots)).get('k50')=='1',await pg.evaluate(dots)
   # Durante a execução, no 2º compasso o teclado já está na 2ª posição (Ré1 Fá2 Sol3 Lá4 Si5).
-  await pg.evaluate("T.A.ptoggle()")
-  await pg.wait_for_function("T.P.cur>=9",timeout=15000)
+  await pg.wait_for_function("T.P.cur>=9 && T.P.cur<15",timeout=15000,polling=20)
   assert await pg.evaluate(dots)=={'k50':'1','k53':'2','k55':'3','k57':'4','k59':'5'},await pg.evaluate(dots)
+  # A nota grande não muda de lugar entre parado ("primeira") e tocando ("agora").
+  assert await pg.evaluate(bigX)==x0,(x0,await pg.evaluate(bigX))
   await pg.screenshot(path=str(OUT/'hanon1-posicao2.png'))
+  # Na volta para o 1º compasso, o Dó de entrada já tem nome e dedo no teclado.
+  await pg.wait_for_function("T.P.cur===15",timeout=15000,polling=20)
+  assert (await pg.evaluate(dots)).get('k48')=='1',await pg.evaluate(dots)
+  await pg.screenshot(path=str(OUT/'hanon1-volta.png'))
   await pg.evaluate("T.A.ptoggle()")
+  assert await pg.evaluate(dots)=={'k48':'1','k52':'2','k53':'3','k55':'4','k57':'5'},await pg.evaluate(dots)
   # Escala de Dó com duas mãos: no alto, o Dó central é da esquerda e acende azul.
   await pg.evaluate("T.A.popen('esc');T.A.pitem('escC')")
   await pg.evaluate("T.A.ptoggle()")

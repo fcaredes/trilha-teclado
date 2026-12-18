@@ -1,6 +1,6 @@
 /* Service worker: deixa o app funcionar offline.
    Ao mudar qualquer arquivo do app, aumente o número da versão abaixo. */
-const VERSION='teclado-v18';
+const VERSION='teclado-v19';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/mascote-guitarra.svg', './icons/mascote-bateria.svg', './icons/mascote-teclado.svg'];
 
 self.addEventListener('install', e => {
